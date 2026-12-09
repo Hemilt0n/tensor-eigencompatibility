@@ -35,7 +35,7 @@ theorem sum_balance (d : ℕ) (g : Fin d → W) :
 theorem balance_add (d : ℕ) (g h : Fin d → W) (i : Fin (d+1)) :
     balance d (g+h) i = balance d g i + balance d h i := by
   refine Fin.cases ?_ (fun j => ?_) i
-  · simp [Finset.sum_add_distrib]
+  · simp [Finset.sum_add_distrib, add_comm]
   · simp
 
 theorem balance_smul (d : ℕ) (c : K) (g : Fin d → W) (i : Fin (d+1)) :
@@ -75,7 +75,7 @@ def coupled (d : ℕ) (U : P →ₗ[K] H) (I : W →ₗ[K] H) :
 theorem sum_coupled (d : ℕ) (U : P →ₗ[K] H) (I : W →ₗ[K] H)
     (z : P × (Fin d → W)) :
     (∑ j, coupled d U I z j) = ((d+1 : ℕ) : K) • U z.1 := by
-  change (∑ j : Fin (d+1), U z.1 + I (balance d z.2 j)) = _
+  change (∑ j : Fin (d+1), (U z.1 + I (balance d z.2 j))) = _
   rw [Finset.sum_add_distrib, ← map_sum, sum_balance, map_zero, add_zero]
   simp [Nat.cast_smul_eq_nsmul]
 
@@ -90,9 +90,9 @@ theorem coupled_eq_zero_iff (d : ℕ) (U : P →ₗ[K] H) (I : W →ₗ[K] H)
     have hs := sum_coupled d U I z
     rw [hz] at hs
     have hm : ((d+1 : ℕ) : K) ≠ 0 := by exact_mod_cast (Nat.succ_ne_zero d)
-    have hU : U z.1 = 0 := by
-      have h := congrArg (fun v : H => (((d+1 : ℕ) : K)⁻¹) • v) hs
-      simpa [smul_smul, hm] using h.symm
+    have hs' : ((d+1 : ℕ) : K) • U z.1 = 0 := by
+      simpa only [Pi.zero_apply, Finset.sum_const_zero] using hs.symm
+    have hU : U z.1 = 0 := (smul_eq_zero.mp hs').resolve_left hm
     refine ⟨hU, ?_⟩
     funext i
     have hi := congrFun hz i.succ
