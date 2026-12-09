@@ -33,3 +33,6 @@ name = "ConcreteCharts"
 
 [[lean_lib]]
 name = "RecoveryChart"
+
+[[lean_lib]]
+name = "DiagonalGeometry"
