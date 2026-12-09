@@ -211,3 +211,174 @@ end Eigencompatibility.Concrete
 #print axioms Eigencompatibility.Concrete.actual_permute
 #print axioms Eigencompatibility.Concrete.diagonal_surjective
 #print axioms Eigencompatibility.Concrete.actual_mean_lift
+
+namespace Eigencompatibility.Concrete
+noncomputable section
+open scoped BigOperators
+open MvPolynomial
+variable {K I : Type*} [Field K] [CharZero K] [Fintype I]
+local notation "R" => MvPolynomial I K
+
+theorem wordField_first (d : ℕ) (a b : I) (w : Fin d → I) :
+    wordField (K := K) (Fin.cons a w) 0 b =
+      if a = b then wordForm w else 0 := by
+  classical
+  simp only [wordField, Fin.cons_zero]
+  split_ifs
+  apply mul_left_cancel₀ (X_ne_zero a)
+  rw [← Fin.cons_zero (x := a) (p := w)]
+  rw [Finset.mul_prod_erase _ _ (Finset.mem_univ 0)]
+  simp [wordForm, Fin.prod_univ_succ]
+
+/-- Arbitrary homogeneous vector fields occur as a concrete contraction. -/
+theorem first_mode_surjective (d : ℕ) (G : I → R)
+    (hG : ∀ a, (G a).IsHomogeneous d) :
+    ∃ A : Tensor K (Fin (d+1)) I, ∀ a, joint A 0 a = G a := by
+  classical
+  have hw (a : I) (e : I →₀ ℕ) (he : e ∈ (G a).support) :
+      ∃ w : Fin d → I, wordForm (K := K) w = monomial e 1 := by
+    apply monomial_word e d
+    by_contra hn
+    exact (mem_support_iff.mp he) ((hG a).coeff_eq_zero hn)
+  let w (a : I) (e : (G a).support) := Classical.choose (hw a e.1 e.2)
+  let A : Tensor K (Fin (d+1)) I :=
+    ∑ a : I, ∑ e : (G a).support, Pi.single (Fin.cons a (w a e)) (coeff e.1 (G a))
+  refine ⟨A, fun b => ?_⟩
+  simp only [A, map_sum, joint, Fintype.linearCombination_apply_single,
+    Finset.sum_apply, Pi.smul_apply, wordField_first]
+  rw [Finset.sum_eq_single b]
+  · simp only [if_pos rfl]
+    have hh (e : (G b).support) :
+        coeff e.1 (G b) • wordForm (K := K) (w b e) =
+          monomial e.1 (coeff e.1 (G b)) := by
+      rw [Classical.choose_spec (hw b e.1 e.2), smul_monomial, smul_eq_mul, mul_one]
+    simp_rw [hh]
+    rw [← Finset.sum_attach]
+    exact ((G b).as_sum).symm
+  · intro a _ hab
+    simp [hab]
+  · simp
+
+theorem any_mode_surjective (d : ℕ) (j : Fin (d+1)) (G : I → R)
+    (hG : ∀ a, (G a).IsHomogeneous d) :
+    ∃ A : Tensor K (Fin (d+1)) I, ∀ a, joint A j a = G a := by
+  classical
+  obtain ⟨B,hB⟩ := first_mode_surjective d G hG
+  refine ⟨permTensor (Equiv.swap 0 j) B,fun a => ?_⟩
+  rw [actual_permute, Equiv.swap_apply_right, hB]
+
+/-- Average over the actual permutations fixing one distinguished slot.
+The distinguished contraction is unchanged and all other slots agree. -/
+theorem partial_symmetric_lift (d : ℕ) (j : Fin (d+1)) (G : I → R)
+    (hG : ∀ a, (G a).IsHomogeneous d) :
+    ∃ A : Tensor K (Fin (d+1)) I,
+      (∀ a, joint A j a = G a) ∧
+      (∀ k l : Fin (d+1), k ≠ j → l ≠ j → ∀ a, joint A k a = joint A l a) := by
+  classical
+  obtain ⟨B,hB⟩ := any_mode_surjective d j G hG
+  let T := {p : Equiv.Perm (Fin (d+1)) // p j = j}
+  letI : Fintype T := Fintype.ofFinite T
+  let A : Tensor K (Fin (d+1)) I :=
+    ((Fintype.card T : K)⁻¹) • ∑ p : T, permTensor p.1 B
+  have hpos : 0 < Fintype.card T :=
+    Fintype.card_pos_iff.mpr ⟨⟨Equiv.refl _, rfl⟩⟩
+  have hcard : (Fintype.card T : K) ≠ 0 := by exact_mod_cast (ne_of_gt hpos)
+  refine ⟨A,?_,?_⟩
+  · intro a
+    simp only [A, map_smul, map_sum, Pi.smul_apply, Finset.sum_apply, actual_permute]
+    have hp (p : T) : joint B (p.1 j) a = G a := by rw [p.2, hB]
+    simp_rw [hp]
+    rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul,
+      smul_smul, inv_mul_cancel₀ hcard, one_smul]
+  · intro k l hk hl a
+    simp only [A, map_smul, map_sum, Pi.smul_apply, Finset.sum_apply, actual_permute]
+    let swapRight (p : T) : T :=
+      ⟨(Equiv.swap k l).trans p.1, by
+        change p.1 ((Equiv.swap k l) j) = j
+        rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hk) (Ne.symm hl), p.2]⟩
+    have hInv (p : T) : swapRight (swapRight p) = p := by
+      apply Subtype.ext
+      ext i
+      change p.1 ((Equiv.swap k l) ((Equiv.swap k l) i)) = p.1 i
+      simp
+    let e : T ≃ T := ⟨swapRight,swapRight,hInv,hInv⟩
+    have hh := e.sum_comp (fun p : T => joint B (p.1 k) a)
+    have hh' (p : T) : joint B ((e p).1 k) a = joint B (p.1 l) a := by
+      change joint B (p.1 ((Equiv.swap k l) k)) a = _
+      rw [Equiv.swap_apply_left]
+    simp only [hh'] at hh
+    rw [hh]
+
+/-- Normalized tangential lift, exactly the concrete column identity
+needed by the earlier abstract realization theorem. -/
+theorem normalized_tangent_lift (d : ℕ) (hd : 0 < d)
+    (j : Fin (d+1)) (G : I → R)
+    (hG : ∀ a, (G a).IsHomogeneous d)
+    (ht : ∑ a : I, X a * G a = 0) :
+    ∃ A : Tensor K (Fin (d+1)) I, ∀ k a,
+      joint A k a = (if j = k then G a else 0) -
+        (((d+1 : ℕ) : K)⁻¹) • G a := by
+  classical
+  obtain ⟨B,hB,hsym⟩ := partial_symmetric_lift d j G hG
+  have hf : diagonal B = 0 := by
+    rw [← actual_dot B j]
+    simp_rw [hB]
+    exact ht
+  have hdK : (d : K) ≠ 0 := by exact_mod_cast (ne_of_gt hd)
+  have hmK : ((d+1 : ℕ) : K) ≠ 0 := by exact_mod_cast (Nat.succ_ne_zero d)
+  have hother (k : Fin (d+1)) (hk : k ≠ j) (a : I) :
+      joint B k a = -(d : K)⁻¹ • G a := by
+    have hh := actual_derivative B a
+    rw [hf, map_zero] at hh
+    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ j), hB] at hh
+    have hs : (∑ l ∈ (Finset.univ : Finset (d+1)).erase j, joint B l a) =
+        ∑ _l ∈ (Finset.univ : Finset (d+1)).erase j, joint B k a := by
+      apply Finset.sum_congr rfl
+      intro l hl
+      exact hsym l k (Finset.mem_erase.mp hl).1 hk a
+    rw [hs, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ j),
+      Finset.card_univ, Fintype.card_fin] at hh
+    simp only [Nat.add_sub_cancel, ← Nat.cast_smul_eq_nsmul] at hh
+    have hneg : (d : K) • joint B k a = -G a := eq_neg_of_add_eq_zero_left hh
+    have h := congrArg (fun r : R => (d : K)⁻¹ • r) hneg
+    simpa [smul_smul, hdK, smul_neg, neg_smul] using h
+  refine ⟨((d : K) * (((d+1 : ℕ) : K)⁻¹)) • B,fun k a => ?_⟩
+  simp only [map_smul, Pi.smul_apply]
+  by_cases hk : k = j
+  · subst k
+    rw [hB, if_pos rfl, ← one_smul K (G a), ← sub_smul]
+    congr 1
+    push_cast
+    field_simp [show (d : K) + 1 ≠ 0 by exact_mod_cast (Nat.succ_ne_zero d)]
+    <;> ring
+  · rw [hother k hk, if_neg (Ne.symm hk), zero_sub, smul_smul, ← neg_smul]
+    congr 1
+    field_simp [hdK,hmK]
+    <;> ring
+
+/-- Concrete realization of every compatible family of contractions.
+The mean part is a cyclic orbit average. The zero-sum part is built
+from actual partially symmetric coefficient tensors. -/
+theorem actual_compatible_realization (d : ℕ) (hd : 0 < d)
+    (f : R) (hf : f.IsHomogeneous (d+1))
+    (G : Fin (d+1) → I → R)
+    (hG : ∀ j a, (G j a).IsHomogeneous d)
+    (ht : ∀ j, ∑ a : I, X a * G j a = 0)
+    (hs : ∀ a, ∑ j, G j a = 0) :
+    ∃ A : Tensor K (Fin (d+1)) I, ∀ j a,
+      joint A j a = (((d+1 : ℕ) : K)⁻¹) • pderiv a f + G j a := by
+  classical
+  obtain ⟨S,hS⟩ := actual_mean_lift d f hf
+  choose B hB using fun j => normalized_tangent_lift d hd j (G j) (hG j) (ht j)
+  refine ⟨S + ∑ j, B j,fun j a => ?_⟩
+  simp only [map_add, map_sum, Pi.add_apply, Finset.sum_apply, hS, hB]
+  rw [Finset.sum_sub_distrib, ← Finset.smul_sum, hs, smul_zero, sub_zero]
+  simp
+
+end
+end Eigencompatibility.Concrete
+
+#print axioms Eigencompatibility.Concrete.first_mode_surjective
+#print axioms Eigencompatibility.Concrete.partial_symmetric_lift
+#print axioms Eigencompatibility.Concrete.normalized_tangent_lift
+#print axioms Eigencompatibility.Concrete.actual_compatible_realization
