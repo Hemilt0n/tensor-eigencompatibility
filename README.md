@@ -54,3 +54,7 @@ No author name, affiliation, submission or license has been assumed. Decide thes
 This is an authorized upload to the existing public GitHub repository. No license or final authorship has been assigned. The manuscript is unreviewed and publication priority is unverified.
 
 The original local v0.5 Git bundle/ZIP additionally contains the compiled PDF and the complete binary snapshots for v1--v3. The current upload contains the exact TeX source, current verification code/results, and the original v4 archive; see `archive/README.md` for the archive manifest. PDF can be regenerated with the command above.
+
+## Application study v0.1 (2026-12-09)
+
+See [compatibility-constrained tensor field learning](applications/v0.1/README.md) for the new manuscript, exact identifiability and weighted risk results, synthetic/real-image experiments, Python reproduction code, and full-precision numerical records. This is a separate exploratory application study; see its limitations before interpreting performance claims.

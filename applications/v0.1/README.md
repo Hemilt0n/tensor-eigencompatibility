@@ -23,3 +23,5 @@ Tested with Python 3, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. The scri
 - Incompatible responses can make hard constraints harmful. Validation has no direct information about a completely missing mode. Small state dimensions and repeated real-data splits limit generalization. Unreviewed; independent novelty check remains pending.
 
 `results/summary_compact.csv` and `paired_compact.csv` are rounded display tables from the actual run. `results/checks.csv` is the direct numerical verification. The complete local ZIP contains the original full-precision trial CSV, full summary and paired data, and compiled manuscript; regenerate all numerical records with `experiment.py`.
+
+The repository now also contains the original full-precision `results/trials.csv`, `results/summary.csv` and `results/paired.csv`, verified against the local Git blob hashes. The compiled PDF and ZIP are available as conversation attachments; build the PDF from the tracked TeX source.
