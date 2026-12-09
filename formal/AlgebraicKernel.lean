@@ -23,6 +23,7 @@ theorem hom_coeff_degree {p : R} {d : ℕ} (hp : p.IsHomogeneous d)
 theorem hom_of_coeff_degree {p : R} {d : ℕ}
     (h : ∀ e, coeff e p ≠ 0 → e.degree = d) : p.IsHomogeneous d := by
   intro e he
+  change Finsupp.weight (fun _ : ι => (1 : ℕ)) e = d
   rw [← Finsupp.degree_eq_weight_one]
   exact h e he
 
@@ -132,8 +133,8 @@ theorem radial_gradient_classification [Nontrivial ι] (d : ℕ) (f : R)
       by_cases he : e = 0
       · simp [he]
       · have hdeg : e.degree ≠ d := by
-          rw [hd, Finsupp.degree_eq_zero_iff]
-          exact he
+          intro h
+          exact he ((Finsupp.degree_eq_zero_iff e).mp (h.trans hd))
         rw [hf.coeff_eq_zero hdeg, coeff_C, if_neg (Ne.symm he)]
     · obtain ⟨p, hp⟩ := wedge_radial (fun i => pderiv i f) hw
       have he : (quad : R) * p = d • f := by
@@ -159,7 +160,8 @@ theorem radial_gradient_classification [Nontrivial ι] (d : ℕ) (f : R)
           intro i j
           have hi := congrArg (pderiv i) he
           have hj := congrArg (pderiv j) he
-          simp only [pderiv_mul, pderiv_quad, map_nsmul, nsmul_eq_mul] at hi hj
+          simp only [pderiv_mul, pderiv_quad, map_nsmul] at hi hj
+          simp only [nsmul_eq_mul] at hi hj
           have hc : (quad : R) * (X i * pderiv j p - X j * pderiv i p) = 0 := by
             linear_combination X i * hj - X j * hi + (d : R) * hw i j
           exact sub_eq_zero.mp ((mul_eq_zero.mp hc).resolve_left quad_nonzero)
@@ -226,6 +228,7 @@ theorem pure_exponent (e : ι →₀ ℕ) (a : ι) (d : ℕ)
   rw [exp_degree_sum] at hd
   have hs := Finset.sum_erase_add (s := (Finset.univ : Finset ι))
     (f := fun i => e i) (Finset.mem_univ a)
+  change (∑ i ∈ (Finset.univ : Finset ι).erase a, e i) + e a = ∑ i : ι, e i at hs
   have hv : e a = d := by omega
   have hzero : (∑ i ∈ (Finset.univ : Finset ι).erase a, e i) = 0 := by omega
   ext i
@@ -303,7 +306,7 @@ theorem eval_hom_basis (p : R) (d : ℕ) (hp : p.IsHomogeneous d) (j : ι) :
       ∑ e ∈ p.support, if e = Finsupp.single j d then coeff e p else 0 := by
         apply Finset.sum_congr rfl
         intro e he
-        exact eval_monomial_basis e _ j d
+        exact eval_monomial_basis (K := K) e (coeff e p) j d
           (hom_coeff_degree hp e (mem_support_iff.mp he))
     _ = _ := by
       rw [Finset.sum_ite_eq']
@@ -313,20 +316,20 @@ theorem eval_hom_basis (p : R) (d : ℕ) (hp : p.IsHomogeneous d) (j : ι) :
 
 def rootGrid (d : ℕ) : Finset K := by
   classical
-  exact insert 0 (nthRootsFinset d (1 : K))
+  exact insert 0 (Polynomial.nthRootsFinset d (1 : K))
 
 theorem rootGrid_card {d : ℕ} {z : K} (hz : IsPrimitiveRoot z d) :
     (rootGrid (K := K) d).card = d+1 := by
   classical
-  have h : (0 : K) ∉ nthRootsFinset d (1 : K) :=
-    fun hm => ne_zero_of_mem_nthRootsFinset one_ne_zero hm rfl
+  have h : (0 : K) ∉ Polynomial.nthRootsFinset d (1 : K) :=
+    fun hm => Polynomial.ne_zero_of_mem_nthRootsFinset one_ne_zero hm rfl
   simp [rootGrid, h, hz.card_nthRootsFinset]
 
 theorem rootGrid_zero (d : ℕ) : (0 : K) ∈ rootGrid d := by
   classical simp [rootGrid]
 
 theorem rootGrid_one {d : ℕ} (hd : 0 < d) : (1 : K) ∈ rootGrid d := by
-  classical simp [rootGrid, one_mem_nthRootsFinset hd]
+  classical simp [rootGrid, Polynomial.one_mem_nthRootsFinset hd]
 
 /-- First interpolation step: each component is divisible by its own
 coordinate if the field is parallel to the point on the split grid. -/
@@ -395,18 +398,18 @@ theorem grid_pair_difference (d : ℕ) (hd : 0 < d) (z : K)
     ∃ c : K, p = C c * (X i ^ d - X j ^ d) := by
   classical
   let S : ι → Finset K := fun a =>
-    if a = i ∨ a = j then nthRootsFinset d 1 else rootGrid d
+    if a = i ∨ a = j then Polynomial.nthRootsFinset d 1 else rootGrid d
   have hSval : ∀ x : ι → K, (∀ a, x a ∈ S a) → eval x p = 0 := by
     intro x hx
     apply hval x
     · intro a
       by_cases ha : a = i ∨ a = j
-      · have hm : x a ∈ nthRootsFinset d (1 : K) := by simpa [S, ha] using hx a
+      · have hm : x a ∈ Polynomial.nthRootsFinset d (1 : K) := by simpa [S, ha] using hx a
         exact Finset.mem_insert_of_mem hm
       · simpa [S, ha] using hx a
-    · apply ne_zero_of_mem_nthRootsFinset (one_ne_zero : (1:K) ≠ 0)
+    · apply Polynomial.ne_zero_of_mem_nthRootsFinset (one_ne_zero : (1:K) ≠ 0)
       simpa [S] using hx i
-    · apply ne_zero_of_mem_nthRootsFinset (one_ne_zero : (1:K) ≠ 0)
+    · apply Polynomial.ne_zero_of_mem_nthRootsFinset (one_ne_zero : (1:K) ≠ 0)
       simpa [S] using hx j
   have hsupp (e : ι →₀ ℕ) (he : coeff e p ≠ 0) :
       e = Finsupp.single i d ∨ e = Finsupp.single j d := by
@@ -466,7 +469,7 @@ theorem diagonal_grid_reconstruction [Nontrivial ι] (d : ℕ) (hd : 0 < d)
   have hPh (i : ι) : (P i).IsHomogeneous d := by
     by_cases hp0 : P i = 0
     · rw [hp0]
-      exact isHomogeneous_zero K d
+      exact isHomogeneous_zero ι K d
     · have hh := hG i
       rw [hP i] at hh
       obtain ⟨_, hh'⟩ := radial_factor_degree i (P i) (d+1) hh hp0
