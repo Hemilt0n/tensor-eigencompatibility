@@ -116,7 +116,7 @@ theorem projected_range_eq (d : ℕ) (hd : 0 < d) (Q : Fields K ι d →ₗ[K] H
       have h1 := congrArg (LinearMap.ker (dotMap d)).subtype hh
       rw [map_sum, map_zero] at h1
       have h2 := congrFun h1 a
-      rw [Finset.sum_apply] at h2
+      simp only [Finset.sum_apply, Pi.zero_apply] at h2
       have h3 := congrArg (homogeneousSubmodule ι K d).subtype h2
       rw [map_sum,map_zero] at h3
       exact h3
