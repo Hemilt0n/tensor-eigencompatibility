@@ -18,3 +18,6 @@ name = "ConcreteContractions"
 
 [[lean_lib]]
 name = "ConcreteFourier"
+
+[[lean_lib]]
+name = "Dimensions"
