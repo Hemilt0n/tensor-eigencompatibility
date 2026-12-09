@@ -67,3 +67,12 @@ jobs:
           lake env lean ConcreteFourier.lean 2>&1 | tee -a fourier.log
           if grep -q 'sorryAx' fourier.log; then exit 1; fi
           if grep -q 'declaration uses.*sorry' fourier.log; then exit 1; fi
+      - name: Concrete rank and dimension
+        if: always()
+        working-directory: formal
+        run: |
+          set -o pipefail
+          lake build Dimensions 2>&1 | tee dimensions.log
+          lake env lean Dimensions.lean 2>&1 | tee -a dimensions.log
+          if grep -q 'sorryAx' dimensions.log; then exit 1; fi
+          if grep -q 'declaration uses.*sorry' dimensions.log; then exit 1; fi
