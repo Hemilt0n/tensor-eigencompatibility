@@ -306,8 +306,13 @@ theorem eval_hom_basis (p : R) (d : ℕ) (hp : p.IsHomogeneous d) (j : ι) :
       ∑ e ∈ p.support, if e = Finsupp.single j d then coeff e p else 0 := by
         apply Finset.sum_congr rfl
         intro e he
-        exact eval_monomial_basis (K := K) e (coeff e p) j d
+        have hh := eval_monomial_basis (K := K) e (coeff e p) j d
           (hom_coeff_degree hp e (mem_support_iff.mp he))
+        by_cases hs : e = Finsupp.single j d
+        · simp only [if_pos hs] at hh ⊢
+          exact hh
+        · simp only [if_neg hs] at hh ⊢
+          exact hh
     _ = _ := by
       rw [Finset.sum_ite_eq']
       split_ifs with h
