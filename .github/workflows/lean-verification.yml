@@ -8,24 +8,30 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
         with:
-          lake-package-directory: formal
-          auto-config: false
-          build: true
-          use-mathlib-cache: true
-        env:
-          MATHLIB_CACHE_GET_URL: ""
-      - name: Reject placeholders and print trusted axioms
+          persist-credentials: false
+      - name: Install Elan
+        run: |
+          curl --fail --location --silent --show-error https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned dependencies
         working-directory: formal
         run: |
-          if grep -nE '(^|[^a-zA-Z_])(sorry|admit|axiom)([[:space:]]|$)' Eigencompatibility.lean | grep -vE '^([0-9]+:)?[[:space:]]*(--|/|\*|#print)'; then
-            echo "Review any potential proof placeholders."
-            # Build warnings and axiom audit below are authoritative.
-          fi
-          lake env lean Eigencompatibility.lean | tee verification.log
+          lean --version
+          lake update
+      - name: Get mathlib cache
+        working-directory: formal
+        run: lake exe cache get
+      - name: Build and audit
+        working-directory: formal
+        run: |
+          set -o pipefail
+          lake build
+          lake env lean Eigencompatibility.lean 2>&1 | tee verification.log
           if grep -q 'sorryAx' verification.log; then exit 1; fi
+          if grep -q 'declaration uses.*sorry' verification.log; then exit 1; fi
