@@ -21,3 +21,6 @@ name = "ConcreteFourier"
 
 [[lean_lib]]
 name = "Dimensions"
+
+[[lean_lib]]
+name = "ConcreteRank"
