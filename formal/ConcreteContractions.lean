@@ -227,18 +227,19 @@ theorem wordField_first (d : ℕ) (a b : I) (w : Fin d → I) :
     wordField (K := K) (Fin.cons a w) 0 b =
       if a = b then wordForm w else 0 := by
   classical
-  letI : DecidableEq (Fin (d+1)) := Classical.decEq _
-  simp only [wordField, Fin.cons_zero]
-  split_ifs <;> try rfl
-  let v : Fin (d+1) → I := Fin.cons a w
-  change (∏ k ∈ (Finset.univ : Finset (Fin (d+1))).erase 0, (X (v k) : R)) = wordForm (K := K) w
-  apply mul_left_cancel₀ (X_ne_zero a)
-  have hh := Finset.mul_prod_erase (Finset.univ : Finset (Fin (d+1)))
-    (fun k => (X (v k) : R)) (Finset.mem_univ 0)
-  have hv0 : v 0 = a := rfl
-  rw [hv0] at hh
-  rw [hh, wordForm, Fin.prod_univ_succ]
-  simp [v]
+  by_cases hab : a = b
+  · subst b
+    rw [if_pos rfl]
+    have hh := wordField_dot (K := K) (Fin.cons a w) 0
+    rw [Finset.sum_eq_single a] at hh
+    · apply mul_left_cancel₀ (X_ne_zero a)
+      calc
+        X a * wordField (K := K) (Fin.cons a w) 0 a = wordForm (Fin.cons a w) := hh
+        _ = X a * wordForm w := by simp [wordForm, Fin.prod_univ_succ]
+    · intro b _ hb
+      simp [wordField, Fin.cons_zero, Ne.symm hb]
+    · simp
+  · simp [wordField, Fin.cons_zero, hab]
 
 /-- Arbitrary homogeneous vector fields occur as a concrete contraction. -/
 theorem first_mode_surjective (d : ℕ) (G : I → R)
