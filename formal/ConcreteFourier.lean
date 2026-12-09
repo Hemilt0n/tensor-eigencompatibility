@@ -150,8 +150,9 @@ theorem actual_common_kernel_even [Nontrivial I] (d k : ℕ)
   constructor
   · intro h
     obtain ⟨p,hp,hgrad⟩ := actual_common_kernel_radial d A h
-    have hf := actual_diagonal_homogeneous d A
-    rw [hm] at hf
+    have hf : (diagonal A).IsHomogeneous (2*(k+1)) :=
+      (congrArg (fun t : ℕ => (diagonal A).IsHomogeneous t) hm).mp
+        (actual_diagonal_homogeneous d A)
     obtain ⟨c,hc⟩ := radial_gradient_even (k+1) (diagonal A) hf hgrad
     have hqp : (quad : R) * p = diagonal A := by
       rw [quad, Finset.sum_mul, ← actual_dot A (0 : Fin (d+1))]
