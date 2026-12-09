@@ -25,7 +25,8 @@ theorem eval_recoveryDet (B : Matrix c r K) (M : Matrix r c (MvPolynomial ρ K))
   congr 1
   change ((B.map C) * M).map (eval x) = B * M.map (eval x)
   ext i j
-  simp [Matrix.mul_apply, map_sum, map_mul, eval_C]
+  rw [Matrix.mul_apply]
+  simp only [Matrix.map_apply, map_sum, map_mul, eval_C]
 
 theorem recoveryDet_nonzero (B : Matrix c r K) (M : Matrix r c (MvPolynomial ρ K))
     (x0 : ρ → K) (h0 : B * evalMatrix M x0 = 1) :
@@ -62,7 +63,7 @@ theorem recover_exact (B : Matrix c r K) (M : Matrix r c (MvPolynomial ρ K))
     rw [← eval_recoveryDet B M x]
     exact hx
   unfold recover
-  rw [← hu, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+  rw [← hu, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc,
     Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hd),Matrix.one_mulVec]
 
 end
