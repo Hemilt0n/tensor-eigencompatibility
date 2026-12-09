@@ -4,7 +4,7 @@ import Mathlib
 of the tensor product, with no assumed contraction identities. -/
 namespace Eigencompatibility.Concrete
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 open MvPolynomial
 variable {K I J : Type*} [Field K] [CharZero K] [Fintype I] [Fintype J]
 local notation "R" => MvPolynomial I K
@@ -29,7 +29,7 @@ theorem wordField_dot (w : J → I) (j : J) :
   simp only [wordField, mul_ite, mul_zero]
   rw [Finset.sum_eq_single (w j)]
   · simp only [if_pos rfl, wordForm]
-    exact Finset.mul_prod_erase _ _ (Finset.mem_univ j)
+    exact Finset.mul_prod_erase (Finset.univ : Finset J) (fun k => (X (w k) : R)) (Finset.mem_univ j)
   · intro a _ ha
     rw [if_neg (Ne.symm ha)]
   · simp
@@ -50,7 +50,7 @@ theorem pderiv_finset_prod (a : I) (s : Finset J) (f : J → R) :
       have he : (insert j s).erase k = insert j (s.erase k) := by
         ext u
         simp only [Finset.mem_erase, Finset.mem_insert]
-        tauto
+        aesop
       rw [he, Finset.prod_insert (by simp [hj])]
       ring
 
@@ -85,7 +85,7 @@ theorem actual_derivative (A : Tensor K J I) (a : I) :
 
 theorem wordForm_perm (p : Equiv.Perm J) (w : J → I) :
     wordForm (K := K) (w ∘ p) = wordForm w := by
-  exact p.prod_comp (fun j => (X (w j) : R))
+  exact Equiv.prod_comp p (fun j => (X (w j) : R))
 
 theorem wordField_perm (p : Equiv.Perm J) (w : J → I) (j : J) (a : I) :
     wordField (K := K) (w ∘ p) j a = wordField w (p j) a := by
@@ -98,7 +98,7 @@ theorem wordField_perm (p : Equiv.Perm J) (w : J → I) (j : J) (a : I) :
   have h₂ := Finset.mul_prod_erase (Finset.univ : Finset J)
     (fun k => (X (w k) : R)) (Finset.mem_univ (p j))
   rw [h₁,h₂]
-  exact p.prod_comp (fun k => (X (w k) : R))
+  exact Equiv.prod_comp p (fun k => (X (w k) : R))
 
 def permWords (p : Equiv.Perm J) : (J → I) ≃ (J → I) where
   toFun w := w ∘ p
@@ -144,9 +144,10 @@ theorem multiset_word (s : Multiset I) :
   | empty => exact ⟨Fin.elim0, by simp⟩
   | cons i s ih =>
     obtain ⟨w,hw⟩ := ih
-    simp only [Multiset.card_cons, Multiset.map_cons, Multiset.prod_cons]
-    refine ⟨Fin.cons i w, ?_⟩
-    simpa [Fin.prod_univ_succ, hw]
+    let e : Fin (i ::ₘ s).card ≃ Fin (s.card+1) := finCongr (Multiset.card_cons _ _)
+    refine ⟨fun j => Fin.cons i w (e j), ?_⟩
+    rw [Equiv.prod_comp e (fun j => (X (Fin.cons i w j) : R))]
+    simp [Fin.prod_univ_succ, hw]
 
 theorem monomial_word (e : I →₀ ℕ) (d : ℕ) (h : e.degree = d) :
     ∃ w : Fin d → I, wordForm (K := K) w = monomial e 1 := by
@@ -155,15 +156,14 @@ theorem monomial_word (e : I →₀ ℕ) (d : ℕ) (h : e.degree = d) :
     rw [Finsupp.card_toMultiset]
     exact h
   have hprod : (e.toMultiset.map (X : I → R)).prod = monomial e 1 := by
-    rw [Finsupp.toMultiset_apply, Multiset.map_sum, Multiset.prod_sum]
-    simp only [Multiset.map_nsmul, Multiset.map_singleton, Multiset.prod_nsmul,
-      Multiset.prod_singleton]
-    rw [monic_monomial_eq]
-    rfl
+    rw [Finsupp.toMultiset_map, Finsupp.prod_toMultiset,
+      Finsupp.prod_mapDomain_index (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
+      monic_monomial_eq]
   obtain ⟨w,hw⟩ := multiset_word (K := K) e.toMultiset
-  subst d
-  rw [← hc] at *
-  exact ⟨w, hw.trans hprod⟩
+  let b : Fin d ≃ Fin e.toMultiset.card := finCongr hc.symm
+  refine ⟨fun j => w (b j), ?_⟩
+  unfold wordForm
+  rw [Equiv.prod_comp b (fun j => (X (w j) : R)), hw, hprod]
 
 /-- A coefficient tensor with any prescribed homogeneous diagonal. -/
 theorem diagonal_surjective (d : ℕ) (p : R) (hp : p.IsHomogeneous d) :
@@ -200,7 +200,7 @@ theorem actual_mean_lift (d : ℕ) (p : R) (hp : p.IsHomogeneous (d+1)) :
   simp only [A, map_smul, map_sum, Pi.smul_apply, Finset.sum_apply, actual_permute]
   have hh : (∑ k : Fin (d+1), joint B ((Equiv.addRight k) j) a) =
       ∑ k : Fin (d+1), joint B k a := by
-    exact (Equiv.addLeft j).sum_comp (fun k => joint B k a)
+    exact Equiv.sum_comp (Equiv.addLeft j) (fun k => joint B k a)
   rw [hh, actual_derivative, hB]
 
 end
@@ -214,7 +214,7 @@ end Eigencompatibility.Concrete
 
 namespace Eigencompatibility.Concrete
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 open MvPolynomial
 variable {K I : Type*} [Field K] [CharZero K] [Fintype I]
 local notation "R" => MvPolynomial I K
@@ -226,9 +226,11 @@ theorem wordField_first (d : ℕ) (a b : I) (w : Fin d → I) :
   simp only [wordField, Fin.cons_zero]
   split_ifs
   apply mul_left_cancel₀ (X_ne_zero a)
-  rw [← Fin.cons_zero (x := a) (p := w)]
-  rw [Finset.mul_prod_erase _ _ (Finset.mem_univ 0)]
-  simp [wordForm, Fin.prod_univ_succ]
+  have hh := Finset.mul_prod_erase (Finset.univ : Finset (d+1))
+    (fun k => (X (Fin.cons a w k) : R)) (Finset.mem_univ 0)
+  rw [Fin.cons_zero] at hh
+  rw [hh, wordForm, Fin.prod_univ_succ]
+  simp
 
 /-- Arbitrary homogeneous vector fields occur as a concrete contraction. -/
 theorem first_mode_surjective (d : ℕ) (G : I → R)
@@ -302,7 +304,7 @@ theorem partial_symmetric_lift (d : ℕ) (j : Fin (d+1)) (G : I → R)
       change p.1 ((Equiv.swap k l) ((Equiv.swap k l) i)) = p.1 i
       simp
     let e : T ≃ T := ⟨swapRight,swapRight,hInv,hInv⟩
-    have hh := e.sum_comp (fun p : T => joint B (p.1 k) a)
+    have hh := Equiv.sum_comp e (fun p : T => joint B (p.1 k) a)
     have hh' (p : T) : joint B ((e p).1 k) a = joint B (p.1 l) a := by
       change joint B (p.1 ((Equiv.swap k l) k)) a = _
       rw [Equiv.swap_apply_left]
