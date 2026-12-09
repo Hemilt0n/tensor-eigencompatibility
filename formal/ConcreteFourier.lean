@@ -109,9 +109,70 @@ theorem actual_common_kernel_radial [Nontrivial I] (d : ℕ)
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
+/-- The actual diagonal contraction is homogeneous of the tensor order. -/
+theorem actual_diagonal_homogeneous (d : ℕ) (A : Tensor K (Fin (d+1)) I) :
+    (diagonal A).IsHomogeneous (d+1) := by
+  simp only [diagonal, Fintype.linearCombination_apply]
+  apply IsHomogeneous.sum
+  intro w _
+  rw [smul_eq_C_mul]
+  apply IsHomogeneous.C_mul
+  have hh := IsHomogeneous.prod (Finset.univ : Finset (Fin (d+1)))
+    (fun j => (X (w j) : R)) (fun _ => 1)
+    (fun j _ => isHomogeneous_X K (w j))
+  simpa [wordForm] using hh
+
+/-- In odd order, the concrete common wedge kernel equals the
+invisible contraction subspace. -/
+theorem actual_common_kernel_odd [Nontrivial I] (d : ℕ)
+    (ho : (d+1) % 2 = 1) (A : Tensor K (Fin (d+1)) I) :
+    (∀ j a b, X a * joint A j b = X b * joint A j a) ↔
+      ∀ j a, joint A j a = 0 := by
+  constructor
+  · intro h
+    obtain ⟨p,hp,hgrad⟩ := actual_common_kernel_radial d A h
+    have hz := radial_gradient_odd (d+1) (diagonal A)
+      (actual_diagonal_homogeneous d A) hgrad ho
+    have hqp : (quad : R) * p = 0 := by
+      rw [quad, Finset.sum_mul, ← hz, ← actual_dot A (0 : Fin (d+1))]
+      simp_rw [hp, pow_two, mul_assoc]
+    have hp0 : p = 0 := (mul_eq_zero.mp hqp).resolve_left quad_nonzero
+    simp [hp,hp0]
+  · intro h j a b
+    simp [h]
+
+/-- In positive even order, the only visible common-kernel direction
+is the field x times a power of the quadratic form. -/
+theorem actual_common_kernel_even [Nontrivial I] (d k : ℕ)
+    (hm : d+1 = 2*(k+1)) (A : Tensor K (Fin (d+1)) I) :
+    (∀ j a b, X a * joint A j b = X b * joint A j a) ↔
+      ∃ c : K, ∀ j a, joint A j a = C c * X a * quad^k := by
+  constructor
+  · intro h
+    obtain ⟨p,hp,hgrad⟩ := actual_common_kernel_radial d A h
+    have hf := actual_diagonal_homogeneous d A
+    rw [hm] at hf
+    obtain ⟨c,hc⟩ := radial_gradient_even (k+1) (diagonal A) hf hgrad
+    have hqp : (quad : R) * p = diagonal A := by
+      rw [quad, Finset.sum_mul, ← actual_dot A (0 : Fin (d+1))]
+      simp_rw [hp, pow_two, mul_assoc]
+    have hqp' : (quad : R) * p = quad * (C c * quad^k) := by
+      rw [hqp,hc,pow_succ]
+      ring
+    have hp' := mul_left_cancel₀ quad_nonzero hqp'
+    refine ⟨c,fun j a => ?_⟩
+    rw [hp,hp']
+    ring
+  · rintro ⟨c,hc⟩ j a b
+    rw [hc,hc]
+    ring
+
 end
 end Eigencompatibility.Concrete
 
 #print axioms Eigencompatibility.Concrete.actual_fourier_synthesis
 #print axioms Eigencompatibility.Concrete.recover_fourier_coefficients
 #print axioms Eigencompatibility.Concrete.actual_common_kernel_radial
+
+#print axioms Eigencompatibility.Concrete.actual_common_kernel_odd
+#print axioms Eigencompatibility.Concrete.actual_common_kernel_even
