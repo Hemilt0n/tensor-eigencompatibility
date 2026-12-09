@@ -149,14 +149,15 @@ theorem tangWedge_zero [Nontrivial ι] (d : ℕ) (g : Tang (K := K) (ι := ι) d
 
 theorem tangWedge_injective [Nontrivial ι] (d : ℕ) :
     Function.Injective (tangWedge (K := K) (ι := ι) d) := by
-  apply LinearMap.ker_eq_bot.mp
-  apply le_antisymm
-  · intro g hg
-    have hz : tangWedge (K := K) (ι := ι) d g = 0 := hg
-    have he := tangWedge_zero d g hz
-    rw [he]
-    exact Submodule.zero_mem _
-  · exact bot_le
+  have hker : LinearMap.ker (tangWedge (K := K) (ι := ι) d) = ⊥ := by
+    apply le_antisymm
+    · intro g hg
+      have hz : tangWedge (K := K) (ι := ι) d g = 0 := hg
+      have he := tangWedge_zero d g hz
+      rw [he]
+      exact Submodule.zero_mem _
+    · exact bot_le
+  exact LinearMap.ker_eq_bot.mp hker
 
 theorem gradWedge_zero_iff (d : ℕ) (f : Hom K ι (d+1)) :
     gradWedge d f = 0 ↔
