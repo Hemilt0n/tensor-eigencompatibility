@@ -58,3 +58,12 @@ jobs:
             if grep -q 'sorryAx' tensor.log; then exit 1; fi
             if grep -q 'declaration uses.*sorry' tensor.log; then exit 1; fi
           fi
+      - name: Concrete Fourier and wedge kernel
+        if: always()
+        working-directory: formal
+        run: |
+          set -o pipefail
+          lake build ConcreteFourier 2>&1 | tee fourier.log
+          lake env lean ConcreteFourier.lean 2>&1 | tee -a fourier.log
+          if grep -q 'sorryAx' fourier.log; then exit 1; fi
+          if grep -q 'declaration uses.*sorry' fourier.log; then exit 1; fi
