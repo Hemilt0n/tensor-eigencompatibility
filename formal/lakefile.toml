@@ -24,3 +24,6 @@ name = "Dimensions"
 
 [[lean_lib]]
 name = "ConcreteRank"
+
+[[lean_lib]]
+name = "ProjectiveCharts"
