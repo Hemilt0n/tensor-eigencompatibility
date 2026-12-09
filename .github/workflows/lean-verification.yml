@@ -19,6 +19,12 @@ jobs:
           curl --fail --location --silent --show-error https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            formal/.lake/packages
+            ~/.cache/mathlib
+          key: lean419-mathlib-${{ runner.os }}-v2
       - name: Resolve pinned dependencies
         working-directory: formal
         run: |
@@ -35,3 +41,20 @@ jobs:
           lake env lean Eigencompatibility.lean 2>&1 | tee verification.log
           if grep -q 'sorryAx' verification.log; then exit 1; fi
           if grep -q 'declaration uses.*sorry' verification.log; then exit 1; fi
+      - name: Concrete polynomial proofs
+        working-directory: formal
+        run: |
+          set -o pipefail
+          lake env lean AlgebraicKernel.lean 2>&1 | tee polynomial.log
+          if grep -q 'sorryAx' polynomial.log; then exit 1; fi
+          if grep -q 'declaration uses.*sorry' polynomial.log; then exit 1; fi
+      - name: Concrete tensor proofs
+        if: always()
+        working-directory: formal
+        run: |
+          set -o pipefail
+          if test -f ConcreteContractions.lean; then
+            lake env lean ConcreteContractions.lean 2>&1 | tee tensor.log
+            if grep -q 'sorryAx' tensor.log; then exit 1; fi
+            if grep -q 'declaration uses.*sorry' tensor.log; then exit 1; fi
+          fi
