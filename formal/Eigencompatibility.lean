@@ -76,8 +76,10 @@ theorem sum_coupled (d : ℕ) (U : P →ₗ[K] H) (I : W →ₗ[K] H)
     (z : P × (Fin d → W)) :
     (∑ j, coupled d U I z j) = ((d+1 : ℕ) : K) • U z.1 := by
   change (∑ j : Fin (d+1), (U z.1 + I (balance d z.2 j))) = _
-  rw [Finset.sum_add_distrib, ← I.map_sum, sum_balance, map_zero, add_zero]
-  simp [Nat.cast_smul_eq_nsmul]
+  have hzero : (∑ j : Fin (d+1), I (balance d z.2 j)) = 0 := by
+    rw [← map_sum, sum_balance, map_zero]
+  rw [Finset.sum_add_distrib, hzero, add_zero]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.cast_smul_eq_nsmul]
 
 /-- The kernel of the parametrization is exactly the radial-gradient
 kernel in the mean component. No directness assumption on the two
