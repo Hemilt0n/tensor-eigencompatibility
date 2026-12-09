@@ -13,7 +13,7 @@ variable (C : Submodule K (J → E)) (ell : E →ₗ[K] K) (j0 : J)
 
 def commonFunctional : C →ₗ[K] K where
   toFun z := ell (z.val j0)
-  map_add' x y := by change ell (x.val j0 + y.val j0) = _; rw [map_add]; rfl
+  map_add' x y := by change ell (x.val j0 + y.val j0) = _; rw [map_add]
   map_smul' a x := by change ell (a • x.val j0) = _; rw [map_smul]; rfl
 
 def Chart := {z : C // commonFunctional C ell j0 z = 1}
@@ -111,8 +111,8 @@ linear coefficient image minus one. -/
 def chartCoordinates [FiniteDimensional K C] (x0 : Chart C ell j0) :
     Chart C ell j0 ≃ (Fin (Module.finrank K C - 1) → K) :=
   (chartKernelEquiv x0).trans
-    ((FiniteDimensional.finBasis K ↥(LinearMap.ker (commonFunctional C ell j0))).equivFun.toEquiv.trans
-      (Equiv.piCongrLeft' (fun _ : Fin (Module.finrank K C - 1) => K)
+    ((Module.finBasis K ↥(LinearMap.ker (commonFunctional C ell j0))).equivFun.toEquiv.trans
+      (Equiv.piCongrLeft' (fun _ : Fin (Module.finrank K ↥(LinearMap.ker (commonFunctional C ell j0))) => K)
         (finCongr (chart_kernel_dimension x0))))
 
 end
