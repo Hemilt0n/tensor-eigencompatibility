@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\K}{\mathcal K}
+\title{Compatibility-Constrained Learning and Cyclic Spectral Regularization of Multi-Role Tensor Fields}
+\author{Working research manuscript -- authorship to be confirmed}
+\date{9 December 2026, application study v0.1}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study finite-probe estimation of the $m$ single-output-mode polynomial fields of an unknown real order-$m$ tensor. The joint contraction theorem in the companion algebraic manuscript yields an exactly known multi-task parameter subspace. We establish the dimension of the unidentified component when complete mode fields are missing, derive closed-form heteroscedastic coefficient estimators and risks, and construct constrained ridge regression with separate penalties on real cyclic Fourier bands. In synthetic experiments, the constraints reduce prediction error and allow recovery of a wholly unobserved mode; when the signal has ordered harmonic structure, frequency-selective regularization outperforms a role-permuted control. Experiments on real handwritten-digit images, converted into ordered pixel-relation tensors and observed through simulated partial probes, show benefits of structural regularization, but no clear advantage of the true role order over the permuted control. A deliberately incompatible data model and strong symmetry baselines expose limitations. The work is an exploratory application study, not a priority or general performance claim.
+\end{abstract}
+\section{Model and exact parametrization}
+Let $n\ge2$, $m\ge3$, and $F_j(x)=(T^jA)x^{m-1}$ for a common real tensor, where $T$ cyclically permutes modes. Up to the order of role labels, the companion manuscript \cite{companion} proves the equivalence
+\[
+\exists A:\ (F_j)_j=\mathcal L(A)\quad\Longleftrightarrow\quad
+x^TF_j=f\ (\forall j),\qquad \sum_jF_j=\nabla f.
+\]
+Here $f$ is a degree-$m$ homogeneous form. Define $s=\binom{n+m-1}{m}$, $b=\binom{n+m-2}{m-1}$, $q=nb$, $k=q-s$, and $R=s+(m-1)k$. In particular, $F_j=\nabla f/m+g_j$, where $g_j\in\K=\{g:x^Tg=0\}$ and $\sum_jg_j=0$. This is a statement about the complete vector fields, not only their projective zeros.
+
+Use the normalized monomials $\phi_\beta(x)=\sqrt{\binom{m-1}{\beta}}x^\beta$ for $|\beta|=m-1$, with a component-first coefficient ordering. The Euclidean coefficient norm equals the Frobenius norm of the partially symmetric coefficient tensor. Let $U\in\R^{q\times s}$ map coefficients of $f$ in the degree-$m$ normalized basis to those of $\nabla f/m$. Its entries are $U_{(i,\alpha-e_i),\alpha}=\sqrt{\alpha_i/m}$ for $\alpha_i>0$, zero otherwise. Distinct columns have disjoint supports and squared norm one. Thus $U^TU=I_s$. Let $W\in\R^{q\times k}$ be an orthonormal basis of $\ker U^T$. For $c=\mathbf 1/\sqrt m$ and $Z$ any orthonormal basis of $c^\perp$, define
+\[
+B=[c\otimes U\quad Z\otimes W],\qquad P=BB^T.
+\]
+The compatible stacked coefficients are exactly $\theta=Bz$, with $B^TB=I_R$. The real Fourier basis for $Z$ groups conjugate frequencies into sine-cosine pairs and, for even order, a Nyquist component. In particular, the unweighted projection is independent of the choice of $Z$; the cyclic ordering matters only for nonuniform frequency penalties.
+\section{Identifiability and weighted coefficient estimation}
+\begin{theorem}
+Let $1\le r<m$ complete mode fields be observed and mutually compatible in the sense that their scalar contractions $x^TF_j$ coincide. The affine set of compatible joint fields extending them has dimension $(m-1-r)k$. In particular exactly one missing mode can be uniquely recovered by
+\[
+F_{\rm miss}=\nabla(x^TF_{\rm observed})-\sum_{j\ne\rm miss}F_j.
+\]
+\end{theorem}
+\begin{proof}
+A single observed field specifies $f$. Its gradient fixes the shared part of every field. The observed $r$ tangential parts are fixed. The remaining $m-r$ elements of $\K$ are constrained only by their sum, giving $(m-r-1)k$ free parameters. The companion realization theorem guarantees that every such extension comes from a tensor. This result does not assert unique recovery of invisible tensor coefficients.
+\end{proof}
+For incomplete probes, $y=D\theta+\epsilon$, noiseless identification of the joint fields is equivalent to $\operatorname{rank}(DB)=R$. The complete-mode theorem does not itself guarantee this rank at finite samples.
+
+Suppose instead that all mode coefficient blocks $y_j$ are measured with independent zero-mean isotropic errors of covariance $v_j I_q$, $v_j>0$. Write $a_j=U^Ty_j$ and $b_j=W^Ty_j$. The true $a_j=a$ is common, and the true $b_j$ sum to zero. Orthogonality reduces weighted least squares to two independent problems.
+\begin{proposition}
+The weighted projection estimator is
+\[
+\widehat a=\frac{\sum_j a_j/v_j}{\sum_j1/v_j},\qquad
+\widehat b_j=b_j-\frac{v_j}{\sum_i v_i}\sum_i b_i.
+\]
+Its total coefficient squared-error risk is
+\[
+\frac{ms}{\sum_j1/v_j}+k\left(\sum_jv_j-\frac{\sum_jv_j^2}{\sum_jv_j}\right).
+\]
+For equal $v_j=\sigma^2$, the risk is $R\sigma^2$, compared to $mq\sigma^2$ without projection.
+\end{proposition}
+\begin{proof}
+The first estimator is the inverse-variance mean. A Lagrange multiplier for $\sum_j\widehat b_j=0$ gives the second formula. The radial variance is $1/\sum_j1/v_j$ in each of $s$ coordinates, repeated $m$ times. For each tangential coordinate the covariance after correction is $\operatorname{diag}(v)-vv^T/\sum_jv_j$, whose trace yields the second term.
+\end{proof}
+When one mode is entirely missing, its tangential estimate is minus the sum of the others; its risk is $k\sum_{j\ne\rm miss}v_j$. If $v_j=\tau_j^2/N_j$ with $N_j$ independent coefficient replicates and total budget $N$, the continuous allocation minimizing this tangential risk is $N_j=N\tau_j/\sum_i\tau_i$, by Cauchy--Schwarz (integer rounding may be needed). This does not optimize the entire missing-field risk, which also includes the common-form estimation error.
+
+The direct-coefficient simulations use 20,000 noise draws for each comparison. With $n=4,m=3$, the isotropic relative risk was $0.49994$ (theory $0.5$). For role standard deviations $(0.2,0.6,1.2)$, unweighted and weighted risks were $36.7346$ and $14.8808$ (theory $36.8$ and $14.9421$). For two observed roles with $\tau=(0.2,0.8)$, total replication budget 40, and $k=20$, the simulated missing tangential risks for equal and optimal allocations were $0.68058$ and $0.50066$ (theory $0.68$ and $0.50$).
+\section{Finite-probe estimation and spectral penalties}
+Given training probes $x_{j,l}$ and outputs $y_{j,l}$, let $D$ be the block polynomial design and $\Omega$ a positive noise-weight matrix. We fit
+\[
+\min_z\ \|\Omega^{1/2}(DBz-y)\|^2+z^T\Lambda z.
+\]
+For positive definite $\Lambda$, the solution solves the linear system $(B^TD^T\Omega DB+\Lambda)z=B^TD^T\Omega y$. Uniform ridge, split radial/tangential ridge, and separate real Fourier-band ridge differ in $\Lambda$. Under the true model and a known covariance, unregularized restricted GLS is the usual best linear unbiased estimator when identifiable; constrained least squares is classical \cite{cls}. Our proposed prior is the exact tensor-induced subspace and the cyclic band structure, rather than learned shared features \cite{mtl}. Soft compatibility instead penalizes $\|(I-P)\theta\|^2$; a validation-based adaptive model chooses among soft, gradient-only, split, radial-only and per-role ridge. Validation cannot directly select for the error of a wholly missing mode.
+
+The baselines include shared-penalty independent ridge, per-role tuned ridge, Euclidean projection of independent ridge, a radial-only constraint, a gradient-only common model, and, when a mode is missing, mean fill and plug-in completion using the estimated average common form. Weights are identical across methods within each experiment; the synthetic heteroscedastic case uses known relative noise variances. Ridge uses eight log-spaced parameters from $10^{-7}$ to 1; split penalties use $\{10^{-6},10^{-4},10^{-2},1\}$ for each group, plus uniform ridge. Soft penalties use $0,0.001,0.01,0.1,1$. Six-role frequency experiments use the same $3^4$ penalty grid for ordered and permuted models, plus the split fit.
+\section{Experiments}
+All reported numbers are from the accompanying Python program. Prediction NMSE is squared prediction error divided by squared reference-field predictions across 300 test probes. Contrast NMSE applies the same metric after subtracting the role mean of each field. Missing NMSE evaluates only the unobserved role. Each setting uses 10, 12 or 20 seeded repetitions; training and validation probes differ from test probes. The resulting 2,568 method-run rows are stored locally in the full reproducibility package; the repository includes compact numerical tables and the generator. Paired intervals are exploratory Student intervals across repetitions, without multiple-testing adjustment.
+
+\subsection{Synthetic compatible and incompatible systems}
+We draw standard normal coefficients in the orthonormal compatible basis and normalize the reference signal's test RMS to one for simulation. Synthetic responses add Gaussian noise of standard deviation 0.3 (except the heteroscedastic case, with counts 35,12,10 and standard deviations 0.15,0.45,0.8). Validation uses 60 independent probes per observed mode. The mismatch case adds an orthogonal incompatible component of coefficient norm 0.8 times that of the compatible component.
+\begin{table}[ht]\centering\small
+\caption{Mean prediction NMSE, compatible systems.}\begin{tabular}{lrrrr}\toprule
+Setting & Per-role ridge & Postproject & Radial only & Hard\\\midrule
+$m=3,n=4$, 10/role & .2584 & .1662 & .1351 & .07772\\
+25/role & .05363 & .03054 & .03130 & .02190\\
+100/role & .01032 & .005304 & .006393 & .004726\\
+Heteroscedastic & .2647 & .1672 & .1499 & .05828\\
+$m=4,n=4$, 18/role & .2878 & .2080 & .1742 & .1171\\
+$m=6,n=3$, 18/role & .2543 & .2008 & .1885 & .1452\\\bottomrule\end{tabular}\end{table}
+\begin{table}[ht]\centering\small
+\caption{Mean NMSE of a completely unobserved mode (not used for validation).}\begin{tabular}{lrrr}\toprule
+Setting & Mean fill & Plug-in & Hard\\\midrule
+$m=3,n=4$ & 1.4127 & .08400 & .06826\\
+$m=4,n=4$ & 1.3189 & .59468 & .37872\\
+$m=6,n=3$ & 1.1446 & .58093 & .44521\\\bottomrule\end{tabular}\end{table}
+The hard model wins against per-role ridge in every repetition of the compatible synthetic settings. Under mismatch, hard prediction NMSE rises to .4530, compared to .03515 for per-role ridge and .03543 for soft compatibility (which can select zero penalty). This is evidence against universal hard constraints.
+
+\subsection{Is the cyclic order itself useful?}
+For $m=6,n=3$, generate Fourier coefficients with standard deviations $(1,1,.04,.04)$ in the common form, conjugate pair 1/5, pair 2/4, and Nyquist band, respectively. In the second setting the same coefficients are mapped using the role permutation $(0,2,5,1,4,3)$. Each of 12 repetitions uses 16 training probes and 80 validation probes per mode. Ordered and permuted models use the same parameter space and grid size. Mean prediction NMSEs are
+\begin{center}\begin{tabular}{lrrr}\toprule
+Signal & Split & Ordered bands & Permuted bands\\\midrule
+Ordered & .14782 & .05027 & .14927\\
+Permuted & .14749 & .14533 & .04929\\\bottomrule\end{tabular}\end{center}
+On ordered signals, ordered minus permuted has paired mean $-.09900$ (12/12 wins), with a 95\% interval of $[-.11576,-.08224]$. Reversing the signal order reverses the advantage. This is a controlled demonstration of a frequency-aligned prior, not an intrinsic advantage of Fourier coordinates over all bases.
+\subsection{Real image-derived ordered relations}
+We use all 1,797 $8\times8$ handwritten-digit images in scikit-learn's \texttt{load\_digits}, a copy of the UCI Optdigits test subset \cite{digits,sklearn}. For third order, quantize pixel values using thresholds $(1,6,11)$ and count 49 ordered L-shaped triples per image (anchor, right, lower). For sixth order, use thresholds $(1,8)$ and 24 horizontal windows of length six. Normalize per-image counts to a probability tensor and use its mode contractions as the responses to simulated random signed unit-vector probes. The data are real; the incomplete measurement process is simulated. We do not perform digit classification or learn a graph neural network.
+
+For each random image split, 500 held-out images define the reference mean tensor and 300 separate images supply validation probes; training probes use distinct images from the remaining pool. Each training image contributes one role and one probe. Third-order training uses 12 or 40 images per role (or 40,40,0); sixth order uses 18 per role. All models use identical probes and validation. A full-image oracle sees every triple/window of the training images, so it has substantially more information and is not an equal-access baseline. Repeated splits reuse the finite dataset; intervals do not establish population generalization.
+\begin{table}[ht]\centering\small
+\caption{Mean prediction NMSE on image-derived reference fields.}\begin{tabular}{lrrrrrr}\toprule
+Setting & Per-role & Hard & Gradient & Split & Ordered & Oracle\\\midrule
+3rd, 12/role & .23739 & .11504 & .06173 & .06014 & -- & .00537\\
+3rd, 40/role & .06094 & .02776 & .03564 & .02282 & -- & .00228\\
+3rd, 40/40/0 & .35237 & .05376 & .04102 & .03529 & -- & .00245\\
+6th, 18/role & .46736 & .31513 & .29900 & .25516 & .23268 & .01011\\\bottomrule\end{tabular}\end{table}
+For third-order images, the role-contrast energy averages 2.36\% of total reference prediction energy; hence the gradient-only model is a serious baseline. In the medium regime its contrast NMSE is exactly one (no contrast), while the split model gives .40573. Split versus hard prediction differences are $-.05490$ (small), $-.00495$ (medium), and $-.01847$ (missing), each with an exploratory paired interval below zero. In the missing-role setting the radial-only model's missing NMSE (.03303) is better than split (.04667), even though split has lower overall prediction error. For sixth-order images the permuted-band NMSE is .22617; ordered minus permuted is .00651 with paired interval $[-.00382,.01685]$. Thus no clear advantage of the nominal order is demonstrated on these images.
+\section{Conclusions and limitations}
+The main mathematical application is exact partial-mode identifiability and a computable shared parameter space, not general tensor completion. Known covariance gives a weighted estimator with an explicit risk, and cyclic band-specific shrinkage improves estimation when the role order has genuinely aligned harmonic structure. Ordinary compatibility is permutation-invariant and does not require an FFT; the observed image gains mainly support structure and regularization rather than unique Fourier superiority. The benchmark uses small state dimensions, simulated response access, known relative variances in one synthetic setting, and no large-scale standard multitask or tensor-completion benchmark. The output tensors are not constrained to be nonnegative or probability-normalized by the fit. Full tensor coefficients invisible to the fields remain unidentified. Literature priority, independent review and external validation are outstanding.
+\begin{thebibliography}{9}
+\bibitem{companion} Companion working manuscript, \emph{Cyclic Fourier Structure, Dimensions, and Equations of Tensor Eigencompatibility Varieties}, v0.5, same research repository.
+\bibitem{cls} S. Kourouklis and C. C. Paige, A constrained least squares approach to the general Gauss--Markov linear model, JASA 76 (1981), 620--625. \href{https://doi.org/10.1080/01621459.1981.10477694}{DOI}.
+\bibitem{mtl} A. Argyriou, T. Evgeniou and M. Pontil, Convex multi-task feature learning, Machine Learning 73 (2008), 243--272. \href{https://doi.org/10.1007/s10994-007-5040-8}{DOI}.
+\bibitem{digits} E. Alpaydin and C. Kaynak, Optical Recognition of Handwritten Digits, UCI Machine Learning Repository (1998). \href{https://doi.org/10.24432/C50P49}{DOI}.
+\bibitem{sklearn} scikit-learn, \texttt{load\_digits} documentation, \url{https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html}.
+\end{thebibliography}
+\end{document}

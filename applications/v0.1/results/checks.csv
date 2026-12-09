@@ -1,0 +1,9 @@
+check,expected,actual
+projection_risk,0.5,0.4999409448073907
+observed_modes_1,40,40
+observed_modes_2,60,60
+observed_modes_3,60,60
+ordinary_risk,36.80000000000001,36.73460337283331
+weighted_risk,14.942099681866402,14.880796498371819
+missing_allocation_equal,0.6800000000000002,0.680576598485581
+missing_allocation_optimal,0.5000000000000001,0.5006619755334708
