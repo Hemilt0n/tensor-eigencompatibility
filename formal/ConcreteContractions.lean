@@ -82,6 +82,9 @@ theorem actual_derivative (A : Tensor K J I) (a : I) :
     Pi.smul_apply, map_sum, map_smul]
   rw [Finset.sum_comm]
   simp_rw [← Finset.smul_sum, wordField_derivative]
+  apply Finset.sum_congr rfl
+  intro w _
+  exact ((pderiv a).map_smul _ _).symm
 
 theorem wordForm_perm (p : Equiv.Perm J) (w : J → I) :
     wordForm (K := K) (w ∘ p) = wordForm w := by
@@ -91,7 +94,7 @@ theorem wordField_perm (p : Equiv.Perm J) (w : J → I) (j : J) (a : I) :
     wordField (K := K) (w ∘ p) j a = wordField w (p j) a := by
   classical
   simp only [wordField, Function.comp_apply]
-  split_ifs
+  split_ifs <;> try rfl
   apply mul_left_cancel₀ (X_ne_zero (w (p j)))
   have h₁ := Finset.mul_prod_erase (Finset.univ : Finset J)
     (fun k => (X (w (p k)) : R)) (Finset.mem_univ j)
@@ -145,9 +148,10 @@ theorem multiset_word (s : Multiset I) :
   | cons i s ih =>
     obtain ⟨w,hw⟩ := ih
     let e : Fin (i ::ₘ s).card ≃ Fin (s.card+1) := finCongr (Multiset.card_cons _ _)
-    refine ⟨fun j => Fin.cons i w (e j), ?_⟩
-    rw [Equiv.prod_comp e (fun j => (X (Fin.cons i w j) : R))]
-    simp [Fin.prod_univ_succ, hw]
+    let v : Fin (s.card+1) → I := Fin.cons i w
+    refine ⟨fun j => v (e j), ?_⟩
+    rw [Equiv.prod_comp e (fun j => (X (v j) : R))]
+    simp [v, Fin.prod_univ_succ, hw]
 
 theorem monomial_word (e : I →₀ ℕ) (d : ℕ) (h : e.degree = d) :
     ∃ w : Fin d → I, wordForm (K := K) w = monomial e 1 := by
@@ -183,7 +187,8 @@ theorem diagonal_surjective (d : ℕ) (p : R) (hp : p.IsHomogeneous d) :
       monomial e.1 (coeff e.1 p) := by
     rw [Classical.choose_spec (hword e.1 e.2), smul_monomial, smul_eq_mul, mul_one]
   simp_rw [hh]
-  rw [← Finset.sum_attach]
+  change (∑ e ∈ p.support.attach, monomial e.1 (coeff e.1 p)) = p
+  rw [Finset.sum_attach]
   exact (p.as_sum).symm
 
 /-- The uniform cyclic orbit average has the common gradient
@@ -224,13 +229,16 @@ theorem wordField_first (d : ℕ) (a b : I) (w : Fin d → I) :
       if a = b then wordForm w else 0 := by
   classical
   simp only [wordField, Fin.cons_zero]
-  split_ifs
+  split_ifs <;> try rfl
+  let v : Fin (d+1) → I := Fin.cons a w
+  change (∏ k ∈ (Finset.univ : Finset (Fin (d+1))).erase 0, X (v k)) = wordForm w
   apply mul_left_cancel₀ (X_ne_zero a)
-  have hh := Finset.mul_prod_erase (Finset.univ : Finset (d+1))
-    (fun k => (X (Fin.cons a w k) : R)) (Finset.mem_univ 0)
-  rw [Fin.cons_zero] at hh
+  have hh := Finset.mul_prod_erase (Finset.univ : Finset (Fin (d+1)))
+    (fun k => (X (v k) : R)) (Finset.mem_univ 0)
+  have hv0 : v 0 = a := rfl
+  rw [hv0] at hh
   rw [hh, wordForm, Fin.prod_univ_succ]
-  simp
+  simp [v]
 
 /-- Arbitrary homogeneous vector fields occur as a concrete contraction. -/
 theorem first_mode_surjective (d : ℕ) (G : I → R)
@@ -255,7 +263,8 @@ theorem first_mode_surjective (d : ℕ) (G : I → R)
           monomial e.1 (coeff e.1 (G b)) := by
       rw [Classical.choose_spec (hw b e.1 e.2), smul_monomial, smul_eq_mul, mul_one]
     simp_rw [hh]
-    rw [← Finset.sum_attach]
+    change (∑ e ∈ (G b).support.attach, monomial e.1 (coeff e.1 (G b))) = G b
+    rw [Finset.sum_attach]
     exact ((G b).as_sum).symm
   · intro a _ hab
     simp [hab]
@@ -290,7 +299,9 @@ theorem partial_symmetric_lift (d : ℕ) (j : Fin (d+1)) (G : I → R)
     simp only [A, map_smul, map_sum, Pi.smul_apply, Finset.sum_apply, actual_permute]
     have hp (p : T) : joint B (p.1 j) a = G a := by rw [p.2, hB]
     simp_rw [hp]
-    rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul,
+    have hcs : (Fintype.card T) • G a = (Fintype.card T : K) • G a := by
+      simp only [Nat.cast_smul_eq_nsmul]
+    rw [Finset.sum_const, Finset.card_univ, hcs,
       smul_smul, inv_mul_cancel₀ hcard, one_smul]
   · intro k l hk hl a
     simp only [A, map_smul, map_sum, Pi.smul_apply, Finset.sum_apply, actual_permute]
@@ -300,7 +311,8 @@ theorem partial_symmetric_lift (d : ℕ) (j : Fin (d+1)) (G : I → R)
         rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hk) (Ne.symm hl), p.2]⟩
     have hInv (p : T) : swapRight (swapRight p) = p := by
       apply Subtype.ext
-      ext i
+      apply Equiv.ext
+      intro i
       change p.1 ((Equiv.swap k l) ((Equiv.swap k l) i)) = p.1 i
       simp
     let e : T ≃ T := ⟨swapRight,swapRight,hInv,hInv⟩
@@ -333,14 +345,17 @@ theorem normalized_tangent_lift (d : ℕ) (hd : 0 < d)
     have hh := actual_derivative B a
     rw [hf, map_zero] at hh
     rw [← Finset.sum_erase_add _ _ (Finset.mem_univ j), hB] at hh
-    have hs : (∑ l ∈ (Finset.univ : Finset (d+1)).erase j, joint B l a) =
-        ∑ _l ∈ (Finset.univ : Finset (d+1)).erase j, joint B k a := by
+    have hs : (∑ l ∈ (Finset.univ : Finset (Fin (d+1))).erase j, joint B l a) =
+        ∑ _l ∈ (Finset.univ : Finset (Fin (d+1))).erase j, joint B k a := by
       apply Finset.sum_congr rfl
       intro l hl
       exact hsym l k (Finset.mem_erase.mp hl).1 hk a
     rw [hs, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ j),
       Finset.card_univ, Fintype.card_fin] at hh
-    simp only [Nat.add_sub_cancel, ← Nat.cast_smul_eq_nsmul] at hh
+    simp only [Nat.add_sub_cancel] at hh
+    have hcs : d • joint B k a = (d : K) • joint B k a := by
+      simp only [Nat.cast_smul_eq_nsmul]
+    rw [hcs] at hh
     have hneg : (d : K) • joint B k a = -G a := eq_neg_of_add_eq_zero_left hh
     have h := congrArg (fun r : R => (d : K)⁻¹ • r) hneg
     simpa [smul_smul, hdK, smul_neg, neg_smul] using h
@@ -348,15 +363,18 @@ theorem normalized_tangent_lift (d : ℕ) (hd : 0 < d)
   simp only [map_smul, Pi.smul_apply]
   by_cases hk : k = j
   · subst k
-    rw [hB, if_pos rfl, ← one_smul K (G a), ← sub_smul]
-    congr 1
-    push_cast
-    field_simp [show (d : K) + 1 ≠ 0 by exact_mod_cast (Nat.succ_ne_zero d)]
-    <;> ring
+    rw [hB, if_pos rfl]
+    have hm : (d : K) + 1 ≠ 0 := by simpa only [Nat.cast_add, Nat.cast_one] using hmK
+    have hc : (d : K) * (((d+1 : ℕ) : K)⁻¹) = 1 - (((d+1 : ℕ) : K)⁻¹) := by
+      push_cast
+      field_simp [hm] <;> ring
+    rw [hc, sub_smul, one_smul]
   · rw [hother k hk, if_neg (Ne.symm hk), zero_sub, smul_smul, ← neg_smul]
-    congr 1
-    field_simp [hdK,hmK]
-    <;> ring
+    have hm : (d : K) + 1 ≠ 0 := by simpa only [Nat.cast_add, Nat.cast_one] using hmK
+    have hc : (d : K) * (((d+1 : ℕ) : K)⁻¹) * (-(d : K)⁻¹) = -(((d+1 : ℕ) : K)⁻¹) := by
+      push_cast
+      field_simp [hdK,hm] <;> ring
+    rw [hc]
 
 /-- Concrete realization of every compatible family of contractions.
 The mean part is a cyclic orbit average. The zero-sum part is built
