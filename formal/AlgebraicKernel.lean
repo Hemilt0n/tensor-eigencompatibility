@@ -208,3 +208,314 @@ end Eigencompatibility
 #print axioms Eigencompatibility.radial_gradient_odd
 #print axioms Eigencompatibility.radial_gradient_even
 #print axioms Eigencompatibility.quad_power_radial
+
+/-! Unit-root-grid reconstruction. The coefficient exclusion step is
+Alon's combinatorial Nullstellensatz in mathlib, not an assumed
+interpolation axiom. -/
+namespace Eigencompatibility
+noncomputable section
+open MvPolynomial
+open scoped BigOperators
+variable {K ι : Type*} [Field K] [CharZero K] [Fintype ι]
+local notation "R" => MvPolynomial ι K
+
+theorem pure_exponent (e : ι →₀ ℕ) (a : ι) (d : ℕ)
+    (hd : e.degree = d) (ha : d ≤ e a) :
+    e = Finsupp.single a d := by
+  classical
+  rw [exp_degree_sum] at hd
+  have hs := Finset.sum_erase_add (s := (Finset.univ : Finset ι))
+    (f := fun i => e i) (Finset.mem_univ a)
+  have hv : e a = d := by omega
+  have hzero : (∑ i ∈ (Finset.univ : Finset ι).erase a, e i) = 0 := by omega
+  ext i
+  by_cases hi : i = a
+  · simp [hi, hv]
+  · have hle : e i ≤ ∑ j ∈ (Finset.univ : Finset ι).erase a, e j :=
+      Finset.single_le_sum (fun j _ => Nat.zero_le (e j))
+        (Finset.mem_erase.mpr ⟨hi,Finset.mem_univ i⟩)
+    have hz : e i = 0 := by omega
+    simp [Finsupp.single_apply, hi, Ne.symm hi, hz]
+
+theorem exp_le_degree (e : ι →₀ ℕ) (i : ι) : e i ≤ e.degree := by
+  rw [exp_degree_sum]
+  exact Finset.single_le_sum (fun j _ => Nat.zero_le (e j)) (Finset.mem_univ i)
+
+theorem single_exponent_ne {i j : ι} (hij : i ≠ j) {d : ℕ} (hd : 0 < d) :
+    Finsupp.single i d ≠ Finsupp.single j d := by
+  classical
+  intro he
+  have hh := congrArg (fun a : ι →₀ ℕ => a i) he
+  simp [Finsupp.single_apply, hij, Ne.symm hij] at hh
+  omega
+
+theorem homogeneous_grid_coeff_zero (p : R) (d : ℕ) (hp : p.IsHomogeneous d)
+    (S : ι → Finset K) (hval : ∀ x : ι → K, (∀ i, x i ∈ S i) → eval x p = 0)
+    (e : ι →₀ ℕ) (he : ∀ i, e i < (S i).card) :
+    coeff e p = 0 := by
+  by_contra hc
+  have hpn : p ≠ 0 := by
+    intro hz
+    exact hc (by simp [hz])
+  have hd := hom_coeff_degree hp e hc
+  obtain ⟨x,hx,hne⟩ := combinatorial_nullstellensatz_exists_eval_nonzero p e hc
+    ((hp.totalDegree hpn).trans hd.symm) S he
+  exact hne (hval x hx)
+
+def basisPoint (j : ι) : ι → K := by
+  classical
+  exact fun i => if i = j then 1 else 0
+
+theorem eval_monomial_basis (e : ι →₀ ℕ) (c : K) (j : ι) (d : ℕ)
+    (he : e.degree = d) :
+    eval (basisPoint j) (monomial e c) =
+      (if e = Finsupp.single j d then c else 0) := by
+  classical
+  by_cases hs : e = Finsupp.single j d
+  · subst e
+    simp [eval_monomial, basisPoint, Finsupp.prod_single_index]
+  · rw [if_neg hs, eval_monomial]
+    have hex : ∃ i, i ≠ j ∧ e i ≠ 0 := by
+      by_contra! hh
+      have hf : e = Finsupp.single j (e j) := by
+        ext i
+        by_cases hi : i = j
+        · simp [hi]
+        · simp [Finsupp.single_apply, hi, Ne.symm hi, hh i hi]
+      have hdeg := congrArg Finsupp.degree hf
+      simp only [Finsupp.degree_single, he] at hdeg
+      exact hs (by rw [hf, ← hdeg])
+    obtain ⟨i,hij,hi⟩ := hex
+    have hmem : i ∈ e.support := Finsupp.mem_support_iff.mpr hi
+    have hp : (e.prod fun a k => (basisPoint j a : K)^k) = 0 := by
+      unfold Finsupp.prod
+      apply Finset.prod_eq_zero hmem
+      simp [basisPoint, hij, zero_pow hi]
+    rw [hp, mul_zero]
+
+theorem eval_hom_basis (p : R) (d : ℕ) (hp : p.IsHomogeneous d) (j : ι) :
+    eval (basisPoint j) p = coeff (Finsupp.single j d) p := by
+  classical
+  conv_lhs => rw [p.as_sum]
+  rw [map_sum]
+  calc
+    (∑ e ∈ p.support, eval (basisPoint j) (monomial e (coeff e p))) =
+      ∑ e ∈ p.support, if e = Finsupp.single j d then coeff e p else 0 := by
+        apply Finset.sum_congr rfl
+        intro e he
+        exact eval_monomial_basis e _ j d
+          (hom_coeff_degree hp e (mem_support_iff.mp he))
+    _ = _ := by
+      rw [Finset.sum_ite_eq']
+      split_ifs with h
+      · rfl
+      · exact (not_mem_support_iff.mp h).symm
+
+def rootGrid (d : ℕ) : Finset K := by
+  classical
+  exact insert 0 (nthRootsFinset d (1 : K))
+
+theorem rootGrid_card {d : ℕ} {z : K} (hz : IsPrimitiveRoot z d) :
+    (rootGrid (K := K) d).card = d+1 := by
+  classical
+  have h : (0 : K) ∉ nthRootsFinset d (1 : K) :=
+    fun hm => ne_zero_of_mem_nthRootsFinset one_ne_zero hm rfl
+  simp [rootGrid, h, hz.card_nthRootsFinset]
+
+theorem rootGrid_zero (d : ℕ) : (0 : K) ∈ rootGrid d := by
+  classical simp [rootGrid]
+
+theorem rootGrid_one {d : ℕ} (hd : 0 < d) : (1 : K) ∈ rootGrid d := by
+  classical simp [rootGrid, one_mem_nthRootsFinset hd]
+
+/-- First interpolation step: each component is divisible by its own
+coordinate if the field is parallel to the point on the split grid. -/
+theorem grid_component_divisible (d : ℕ) (hd : 0 < d) (z : K)
+    (hz : IsPrimitiveRoot z d) (G : ι → R)
+    (hG : ∀ i, (G i).IsHomogeneous (d+1))
+    (hgrid : ∀ x : ι → K, (∀ i, x i ∈ rootGrid d) →
+      ∀ i j, x i * eval x (G j) = x j * eval x (G i))
+    (i : ι) : X i ∣ G i := by
+  classical
+  rw [variable_dvd_iff]
+  intro e hei
+  let S : ι → Finset K := fun j => if j = i then {0} else rootGrid d
+  have hSval : ∀ x : ι → K, (∀ j, x j ∈ S j) → eval x (G i) = 0 := by
+    intro x hx
+    have hxi : x i = 0 := by simpa [S] using hx i
+    have hxgrid : ∀ j, x j ∈ rootGrid d := by
+      intro j
+      by_cases hji : j = i
+      · subst j
+        rw [hxi]
+        exact rootGrid_zero d
+      · simpa [S, hji] using hx j
+    by_cases hzero : x = 0
+    · rw [hzero, eval_zero, constantCoeff_eq]
+      apply (hG i).coeff_eq_zero
+      simp
+    · have hex : ∃ j, x j ≠ 0 := by
+        by_contra! h
+        exact hzero (funext h)
+      obtain ⟨j,hj⟩ := hex
+      have h := hgrid x hxgrid j i
+      rw [hxi, zero_mul] at h
+      exact (mul_eq_zero.mp h).resolve_left hj
+  by_contra hne
+  have hedeg := hom_coeff_degree (hG i) e hne
+  have hlt : ∀ j, e j < (S j).card := by
+    intro j
+    by_cases hji : j = i
+    · simp [S, hji, hei]
+    · simp only [S, if_neg hji, rootGrid_card hz]
+      by_contra! hge
+      have hpure := pure_exponent e j (d+1) hedeg hge
+      have hpt : ∀ a, (basisPoint j a : K) ∈ S a := by
+        intro a
+        by_cases hai : a = i
+        · subst a
+          simp [S, basisPoint, Ne.symm hji]
+        · simp only [S, if_neg hai, basisPoint]
+          split_ifs
+          · exact rootGrid_one hd
+          · exact rootGrid_zero d
+      have hc := hSval (basisPoint j) hpt
+      rw [eval_hom_basis (G i) (d+1) (hG i), ← hpure] at hc
+      exact hne hc
+  exact hne (homogeneous_grid_coeff_zero (G i) (d+1) (hG i) S hSval e hlt)
+
+/-- Second interpolation step: on the grid with two coordinates
+nonzero, the only degree-d homogeneous vanishing polynomial is a
+multiple of the difference of their d-th powers. -/
+theorem grid_pair_difference (d : ℕ) (hd : 0 < d) (z : K)
+    (hz : IsPrimitiveRoot z d) (i j : ι) (hij : i ≠ j) (p : R)
+    (hp : p.IsHomogeneous d)
+    (hval : ∀ x : ι → K, (∀ a, x a ∈ rootGrid d) →
+      x i ≠ 0 → x j ≠ 0 → eval x p = 0) :
+    ∃ c : K, p = C c * (X i ^ d - X j ^ d) := by
+  classical
+  let S : ι → Finset K := fun a =>
+    if a = i ∨ a = j then nthRootsFinset d 1 else rootGrid d
+  have hSval : ∀ x : ι → K, (∀ a, x a ∈ S a) → eval x p = 0 := by
+    intro x hx
+    apply hval x
+    · intro a
+      by_cases ha : a = i ∨ a = j
+      · have hm : x a ∈ nthRootsFinset d (1 : K) := by simpa [S, ha] using hx a
+        exact Finset.mem_insert_of_mem hm
+      · simpa [S, ha] using hx a
+    · apply ne_zero_of_mem_nthRootsFinset (one_ne_zero : (1:K) ≠ 0)
+      simpa [S] using hx i
+    · apply ne_zero_of_mem_nthRootsFinset (one_ne_zero : (1:K) ≠ 0)
+      simpa [S] using hx j
+  have hsupp (e : ι →₀ ℕ) (he : coeff e p ≠ 0) :
+      e = Finsupp.single i d ∨ e = Finsupp.single j d := by
+    have hed := hom_coeff_degree hp e he
+    by_contra! hbad
+    have hlt : ∀ a, e a < (S a).card := by
+      intro a
+      by_cases ha : a = i ∨ a = j
+      · simp only [S, if_pos ha, hz.card_nthRootsFinset]
+        by_contra! hge
+        have hsingle := pure_exponent e a d hed hge
+        rcases ha with h | h
+        · exact hbad.1 (by simpa [h] using hsingle)
+        · exact hbad.2 (by simpa [h] using hsingle)
+      · simp only [S, if_neg ha, rootGrid_card hz]
+        have hl := exp_le_degree e a
+        omega
+    exact he (homogeneous_grid_coeff_zero p d hp S hSval e hlt)
+  let ci := coeff (Finsupp.single i d) p
+  let cj := coeff (Finsupp.single j d) p
+  have hne := single_exponent_ne hij hd
+  have hform : p = C ci * X i ^ d + C cj * X j ^ d := by
+    ext e
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow]
+    by_cases hi : e = Finsupp.single i d
+    · subst e
+      simp [ci, hne.symm]
+    · by_cases hj : e = Finsupp.single j d
+      · subst e
+        simp [cj, hne]
+      · have hc : coeff e p = 0 := by
+          by_contra h
+          exact (hsupp e h).elim hi hj
+        simp [hc, Ne.symm hi, Ne.symm hj]
+  have hone : eval (fun _ : ι => (1 : K)) p = 0 :=
+    hval _ (fun _ => rootGrid_one hd) one_ne_zero one_ne_zero
+  rw [hform] at hone
+  have hsum : ci + cj = 0 := by simpa using hone
+  have hcj : cj = -ci := eq_neg_of_add_eq_zero_right hsum
+  refine ⟨ci, ?_⟩
+  rw [hform, hcj, map_neg]
+  ring
+
+/-- Complete diagonal-grid reconstruction, conditional only on the
+existence of a primitive d-th root in the coefficient field. -/
+theorem diagonal_grid_reconstruction [Nontrivial ι] (d : ℕ) (hd : 0 < d)
+    (z : K) (hz : IsPrimitiveRoot z d) (G : ι → R)
+    (hG : ∀ i, (G i).IsHomogeneous (d+1))
+    (hgrid : ∀ x : ι → K, (∀ i, x i ∈ rootGrid d) →
+      ∀ i j, x i * eval x (G j) = x j * eval x (G i)) :
+    ∃ (c : K) (p : R), p.IsHomogeneous d ∧
+      ∀ i, G i = C c * X i ^ (d+1) + X i * p := by
+  classical
+  have hdvd (i : ι) : X i ∣ G i :=
+    grid_component_divisible d hd z hz G hG hgrid i
+  choose P hP using hdvd
+  have hPh (i : ι) : (P i).IsHomogeneous d := by
+    by_cases hp0 : P i = 0
+    · rw [hp0]
+      exact isHomogeneous_zero K d
+    · have hh := hG i
+      rw [hP i] at hh
+      obtain ⟨_, hh'⟩ := radial_factor_degree i (P i) (d+1) hh hp0
+      simpa using hh'
+  have hdiff (i j : ι) (hij : i ≠ j) :
+      ∃ c : K, P i - P j = C c * (X i ^ d - X j ^ d) := by
+    apply grid_pair_difference d hd z hz i j hij _ ((hPh i).sub (hPh j))
+    intro x hx hi hj
+    have h := hgrid x hx i j
+    rw [hP j, hP i] at h
+    simp only [map_mul, eval_X] at h
+    have hh : (x i * x j) * eval x (P j) = (x i * x j) * eval x (P i) := by
+      simpa only [mul_assoc, mul_left_comm, mul_comm] using h
+    have hh' := mul_left_cancel₀ (mul_ne_zero hi hj) hh
+    simp [hh']
+  let a : ι := Classical.choice (inferInstance : Nonempty ι)
+  obtain ⟨b,hba⟩ := exists_ne a
+  obtain ⟨c,hc⟩ := hdiff b a hba
+  have hall (i : ι) : P i - P a = C c * (X i ^ d - X a ^ d) := by
+    by_cases hia : i = a
+    · simp [hia]
+    · by_cases hib : i = b
+      · simpa [hib] using hc
+      · obtain ⟨ci,hci⟩ := hdiff i a hia
+        obtain ⟨cb,hcb⟩ := hdiff i b hib
+        have hh : C ci * ((X i : R)^d-X a^d) -
+            C c * (X b^d-X a^d) = C cb * (X i^d-X b^d) := by
+          rw [← hci, ← hc, ← hcb]
+          ring
+        have hcoeff := congrArg (coeff (Finsupp.single a d)) hh
+        have hni := single_exponent_ne hia hd
+        have hnb := single_exponent_ne hba hd
+        have hs : -ci + c = 0 := by
+          simpa [coeff_sub, coeff_C_mul, coeff_X_pow, hni, hnb,
+            mul_neg, sub_eq_add_neg, add_comm] using hcoeff
+        have heq : ci = c := by
+          exact neg_injective (by simpa using eq_neg_of_add_eq_zero_left hs)
+        simpa [heq] using hci
+  refine ⟨c, P a - C c * X a^d, (hPh a).sub ((isHomogeneous_X_pow a d).C_mul c), ?_⟩
+  intro i
+  rw [hP i]
+  have hh := hall i
+  rw [pow_succ]
+  linear_combination X i * hh
+
+end
+end Eigencompatibility
+
+#print axioms Eigencompatibility.homogeneous_grid_coeff_zero
+#print axioms Eigencompatibility.grid_component_divisible
+#print axioms Eigencompatibility.grid_pair_difference
+#print axioms Eigencompatibility.diagonal_grid_reconstruction
