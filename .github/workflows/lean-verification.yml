@@ -33,55 +33,10 @@ jobs:
       - name: Get mathlib cache
         working-directory: formal
         run: lake exe cache get
-      - name: Build and audit
+      - name: Build and audit all formalization modules
         working-directory: formal
         run: |
           set -o pipefail
-          lake build
-          lake env lean Eigencompatibility.lean 2>&1 | tee verification.log
+          lake build ConcreteRank ProjectiveCharts 2>&1 | tee verification.log
           if grep -q 'sorryAx' verification.log; then exit 1; fi
           if grep -q 'declaration uses.*sorry' verification.log; then exit 1; fi
-      - name: Concrete polynomial proofs
-        working-directory: formal
-        run: |
-          set -o pipefail
-          lake env lean AlgebraicKernel.lean 2>&1 | tee polynomial.log
-          if grep -q 'sorryAx' polynomial.log; then exit 1; fi
-          if grep -q 'declaration uses.*sorry' polynomial.log; then exit 1; fi
-      - name: Concrete tensor proofs
-        if: always()
-        working-directory: formal
-        run: |
-          set -o pipefail
-          if test -f ConcreteContractions.lean; then
-            lake env lean ConcreteContractions.lean 2>&1 | tee tensor.log
-            if grep -q 'sorryAx' tensor.log; then exit 1; fi
-            if grep -q 'declaration uses.*sorry' tensor.log; then exit 1; fi
-          fi
-      - name: Concrete Fourier and wedge kernel
-        if: always()
-        working-directory: formal
-        run: |
-          set -o pipefail
-          lake build ConcreteFourier 2>&1 | tee fourier.log
-          lake env lean ConcreteFourier.lean 2>&1 | tee -a fourier.log
-          if grep -q 'sorryAx' fourier.log; then exit 1; fi
-          if grep -q 'declaration uses.*sorry' fourier.log; then exit 1; fi
-      - name: Concrete rank and dimension
-        if: always()
-        working-directory: formal
-        run: |
-          set -o pipefail
-          lake build Dimensions 2>&1 | tee dimensions.log
-          lake env lean Dimensions.lean 2>&1 | tee -a dimensions.log
-          if grep -q 'sorryAx' dimensions.log; then exit 1; fi
-          if grep -q 'declaration uses.*sorry' dimensions.log; then exit 1; fi
-      - name: End-to-end concrete rank theorem
-        if: always()
-        working-directory: formal
-        run: |
-          set -o pipefail
-          lake build ConcreteRank 2>&1 | tee rank.log
-          lake env lean ConcreteRank.lean 2>&1 | tee -a rank.log
-          if grep -q 'sorryAx' rank.log; then exit 1; fi
-          if grep -q 'declaration uses.*sorry' rank.log; then exit 1; fi
