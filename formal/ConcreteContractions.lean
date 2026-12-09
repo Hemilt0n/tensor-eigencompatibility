@@ -188,8 +188,7 @@ theorem diagonal_surjective (d : ℕ) (p : R) (hp : p.IsHomogeneous d) :
     rw [Classical.choose_spec (hword e.1 e.2), smul_monomial, smul_eq_mul, mul_one]
   simp_rw [hh]
   change (∑ e ∈ p.support.attach, monomial e.1 (coeff e.1 p)) = p
-  rw [Finset.sum_attach]
-  exact (p.as_sum).symm
+  exact (Finset.sum_attach p.support (fun e => monomial e (coeff e p))).trans (p.as_sum).symm
 
 /-- The uniform cyclic orbit average has the common gradient
 contraction. This gives a concrete mean lift, without polarization. -/
@@ -231,7 +230,7 @@ theorem wordField_first (d : ℕ) (a b : I) (w : Fin d → I) :
   simp only [wordField, Fin.cons_zero]
   split_ifs <;> try rfl
   let v : Fin (d+1) → I := Fin.cons a w
-  change (∏ k ∈ (Finset.univ : Finset (Fin (d+1))).erase 0, X (v k)) = wordForm w
+  change (∏ k ∈ (Finset.univ : Finset (Fin (d+1))).erase 0, (X (v k) : R)) = wordForm (K := K) w
   apply mul_left_cancel₀ (X_ne_zero a)
   have hh := Finset.mul_prod_erase (Finset.univ : Finset (Fin (d+1)))
     (fun k => (X (v k) : R)) (Finset.mem_univ 0)
@@ -262,10 +261,14 @@ theorem first_mode_surjective (d : ℕ) (G : I → R)
         coeff e.1 (G b) • wordForm (K := K) (w b e) =
           monomial e.1 (coeff e.1 (G b)) := by
       rw [Classical.choose_spec (hw b e.1 e.2), smul_monomial, smul_eq_mul, mul_one]
-    simp_rw [hh]
-    change (∑ e ∈ (G b).support.attach, monomial e.1 (coeff e.1 (G b))) = G b
-    rw [Finset.sum_attach]
-    exact ((G b).as_sum).symm
+    calc
+      (∑ e : (G b).support, coeff e.1 (G b) • wordForm (K := K) (w b e)) =
+        ∑ e : (G b).support, monomial e.1 (coeff e.1 (G b)) := by
+          apply Finset.sum_congr rfl
+          intro e _
+          exact hh e
+      _ = G b :=
+        (Finset.sum_coe_sort (G b).support (fun e => monomial e (coeff e (G b)))).trans ((G b).as_sum).symm
   · intro a _ hab
     simp [hab]
   · simp
