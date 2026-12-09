@@ -97,9 +97,8 @@ theorem actual_common_kernel_radial [Nontrivial I] (d : ℕ)
   have hex (j : Fin (d+1)) := wedge_radial (joint A j) (h j)
   choose P hP using hex
   have hdiag (j : Fin (d+1)) : (quad : R) * P j = diagonal A := by
-    rw [← actual_dot A j]
-    simp_rw [hP j, ← mul_assoc, ← pow_two]
-    exact (Finset.sum_mul _ _ _).symm
+    rw [quad, Finset.sum_mul, ← actual_dot A j]
+    simp_rw [hP j, pow_two, mul_assoc]
   have heq (j : Fin (d+1)) : P j = P 0 :=
     mul_left_cancel₀ quad_nonzero ((hdiag j).trans (hdiag 0).symm)
   have hall (j : Fin (d+1)) (a : I) : joint A j a = X a * P 0 := by rw [hP j,heq j]
