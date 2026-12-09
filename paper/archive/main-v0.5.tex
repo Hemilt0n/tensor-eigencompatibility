@@ -1,0 +1,244 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}\newcommand{\PP}{\mathbb P}
+\newcommand{\Pol}{\mathcal P}\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\rank}{\operatorname{rank}}\newcommand{\im}{\operatorname{im}}
+\newcommand{\EC}{\operatorname{EC}}\newcommand{\triv}{\varepsilon_m}
+\title{Cyclic Fourier Structure, Dimensions, and Equations of Tensor Eigencompatibility Varieties}
+\author{Research draft -- authorship to be confirmed}
+\date{9 December 2026 \quad\textbullet\quad Working version 0.5}
+\begin{document}
+\maketitle
+\begin{abstract}
+We consider all single-output-mode polynomial contractions of an order-$m$ tensor on $\C^n$. Cyclic Fourier coordinates give a surjective linear parametrization by one homogeneous form and $m-1$ independent tangential polynomial vector fields. We compute the common kernel of the resulting eigenpoint equations and identify the minimum-norm representative of the joint contraction data. After passing to polynomial vector fields modulo radial fields, we derive the dimension of the eigencompatibility variety in arbitrary vector dimension and order $m\geq 3$. We distinguish the projective equation-coefficient model from the closure in a product of configuration spaces and prove their generic birational equivalence by an elementary interpolation argument. For the coefficient model we give global set-theoretic determinantal equations, a prime ideal by saturation, boundary strata dimensions, and the diagonal locus. We also specialize known results on images of linear projections to compute its multidegree. The proofs and finite-dimensional exact checks form a working research manuscript; literature priority and independent review remain pending. In particular the global equations are in coefficient coordinates, not a claimed generating set in the Chow coordinates of eigenpoint configurations.
+\end{abstract}
+
+\section{Introduction and scope}
+For an order-$m$ tensor, the choice of output mode leads to $m$ potentially distinct eigenpoint configurations. Abo, Seigal and Sturmfels \cite{ASS} introduced eigencompatibility and asked for the dimension of the common kernel of the mode-wise eigenpoint maps (Problem 3.8). Gesmundo \cite{Ges} asked for the dimension and equations of the eigencompatibility variety (Problem 11). The binary dimension formula is reported by Abo \cite[Theorem 5.5]{Abo}, who attributes it to joint work with Buczy\'nski and Woo. Some binary equations already appear in \cite[Section 3]{ASS}. The single-eigenscheme equations and reconstruction problem were studied by Beorchia, Galuppi and Venturello \cite{BGV1,BGV2}. Reconstruction from isolated singularities of projective foliations is also classical \cite{CO}.
+
+Our use of cyclic Fourier projectors is elementary representation theory, not a novelty claim. The mathematical targets are the joint image and common kernel, the arbitrary-dimensional dimension formula, and explicit global rank equations and boundary geometry in a coefficient model. General theorems about products of linear projections are available \cite{Li}; we give their concrete specialization here. We do not claim to have settled the full scheme-theoretic equations in point-configuration coordinates. All results are over $\C$, and $n$ denotes the vector-space dimension (not the projective dimension).
+
+\section{Joint mode contractions and Fourier realization}
+Let $n\ge2$, $m\ge3$, $V=\C^n$ with its standard bilinear form, and $\Pol_d$ the homogeneous polynomials of degree $d$. Define
+\[
+(TA)_{i_1\dots i_m}=A_{i_2\dots i_m i_1},\qquad
+F_j(A)(x)=(T^jA)x^{m-1},\quad 0\le j<m,
+\]
+where contraction leaves the first index free. The modes may be cyclically reordered without changing the statements. Write $f=A x^m$, $q_0(x)=x^Tx$, and
+\[
+K=\{G\in(\Pol_{m-1})^n:x^TG=0\},\quad
+s=\binom{n+m-1}{m},\quad k=n\binom{n+m-2}{m-1}-s.
+\]
+Euler's formula shows that $G\mapsto x^TG$ is onto $\Pol_m$, hence $\dim K=k$.
+For $\omega=e^{2\pi i/m}$, let $P_l=m^{-1}\sum_{j=0}^{m-1}\omega^{-lj}T^j$. These are orthogonal projectors for the Hermitian Frobenius inner product. Put $G_l=(P_l A)x^{m-1}$. Then
+\[
+G_l=\frac1m\sum_j\omega^{-lj}F_j,\quad F_j=\sum_l\omega^{lj}G_l,\quad
+x^TF_j=f,\quad \sum_j F_j=\nabla f.
+\]
+The last identity follows by differentiating each tensor monomial, once in every index. Thus $G_0=\nabla f/m$, and $G_l\in K$ for $l>0$.
+
+\begin{theorem}[Independent realization]\label{t:realize}
+For arbitrary $f\in\Pol_m$ and $G_1,\ldots,G_{m-1}\in K$, there is a tensor with exactly these joint Fourier contraction data. Consequently the image of the joint contraction map $\mathcal L$ is linearly isomorphic to $\Pol_m\oplus K^{m-1}$ and its rank is $R=s+(m-1)k$.
+\end{theorem}
+\begin{proof}
+Let $S$ be the unique fully symmetric coefficient tensor for $f$. For each $G_l$ let $B_l$ be its unique coefficient tensor symmetric in the last $m-1$ modes (polarization of each component). Since $x^TG_l=0$, $\Sym B_l=0$. All contractions of $B_l$ other than the first agree by partial symmetry; the differentiation identity gives their common value $-G_l/(m-1)$. For $l>0$ the geometric sum gives $(P_lB_l)x^{m-1}=G_l/(m-1)$. Thus
+\begin{equation}\label{eq:lift}
+A_*=S+(m-1)\sum_{l=1}^{m-1}P_l B_l
+\end{equation}
+realizes the prescribed data, since $P_lP_h=\delta_{lh}P_l$. The image and dimension follow.
+\end{proof}
+
+\begin{corollary}[Orthogonal lift]\label{c:lift}
+Let $Q_j$ be the orthogonal projection symmetrizing all modes except output mode $j$. The unique minimum-Frobenius-norm tensor with given joint contractions is \eqref{eq:lift}. Its squared norm is
+\[
+\|A_*\|_F^2=\|S\|_F^2+(m-1)\sum_{l>0}\|B_l\|_F^2.
+\]
+The orthogonal projector onto $(\ker\mathcal L)^\perp$ is
+\[
+\Pi=\frac{m-1}{m}\sum_j Q_j-(m-2)\Sym.
+\]
+\end{corollary}
+\begin{proof}
+The adjoint of restriction to the first partially symmetric subspace on the $l$-th Fourier space is $P_l$ on that subspace. On the subspace with zero full symmetrization, $Q_0P_lB_l=B_l/(m-1)$, by the contraction computation and uniqueness of the partially symmetric representative. Hence $\|P_l B_l\|^2=\|B_l\|^2/(m-1)$, and the lift is orthogonal to the kernel mode by mode. For the projector formula, average $Q_0$ over the cyclic shifts. This average kills the invisible space; on the nonzero Fourier visible subspace it acts as $1/(m-1)$ and on the zero-frequency visible subspace as $1$. Indeed the Fourier-diagonal part is $P_lQ_0P_l$, which acts by these scalars by the preceding identity and the fully symmetric case. This gives the asserted projector after multiplying the average by $m-1$ and subtracting $(m-2)\Sym$.
+\end{proof}
+
+\begin{remark}
+Under Schur--Weyl decomposition, the visible isotypic components are the partitions $(m)$ and $(m-1,1)$. This is also immediate from the branching rule for invariants of the stabilizer $S_{m-1}$, or from the induced permutation representation $\operatorname{Ind}_{S_{m-1}}^{S_m}\mathbf 1$. Its standard summand restricts to the nontrivial characters of $C_m$ once each. Theorem~\ref{t:realize} provides an explicit contraction-level version without requiring these facts.
+\end{remark}
+
+\begin{proposition}[Obstruction for one mode]
+For $m\ge3$ and $n\ge2$, an operator $\sum_l c_lP_l$ descends to a well-defined linear transformation on the first contraction alone if and only if $c_1=\cdots=c_{m-1}$. In that case it acts by $F\mapsto c F+(c_0-c)\nabla(x^TF)/m$.
+\end{proposition}
+\begin{proof}
+The first contraction is $G_0+\sum_{l>0}G_l$. The form $f$ and hence $G_0$ are recoverable from it. For two distinct nonzero frequencies prescribe $G,-G$ with a nonzero $G\in K$ using Theorem~\ref{t:realize}; their sum is zero but their transformed sum is $(c_l-c_h)G$. This proves necessity and the converse follows by summation.
+\end{proof}
+
+\section{Radial quotient and the common kernel}
+The eigenpoint equations of a polynomial field $F$ are $x\wedge F=0$. Their linear kernel consists of $F=xp$ with $p\in\Pol_{m-2}$, since the coordinate functions are relatively prime. Define
+\[
+H=(\Pol_{m-1})^n/(x\Pol_{m-2}),\quad
+Q=\Pol_m/(q_0\Pol_{m-2}),\quad
+L:H\longrightarrow Q,\ [F]\longmapsto[x^TF],
+\]
+and $\mathcal G=\{[\nabla f/m]:f\in\Pol_m\}$. The embedding of $K$ into $H$ is injective and identifies $K$ with $\ker L$: if $x^TF=q_0p$, subtract $xp$ to obtain the unique tangential representative. Thus $L$ and its restriction to $\mathcal G$ are onto. Put
+\[
+p=\binom{n+m-3}{m-2},\quad a=s-p,\quad \triv=\begin{cases}1&m\text{ even},\\0&m\text{ odd}.\end{cases}
+\]
+The kernel of $f\mapsto[\nabla f/m]$ has dimension $\triv$. To see this, $\nabla f$ proportional to $x$ implies $x_i\partial_j f-x_j\partial_i f=0$; on the real unit sphere this makes the (complex-valued) polynomial constant by connectedness. Homogeneity then gives $f=c q_0^{m/2}$ when $m$ is even and zero when odd. The polynomial identity holds over $\C$ since it holds on real points. In particular $\dim\mathcal G=s-\triv$.
+
+\begin{theorem}[Linear compatibility]\label{t:compat}
+A tuple $(h_j)\in H^m$ is induced by one tensor if and only if
+\begin{equation}\label{eq:linear}
+L(h_0)=\cdots=L(h_{m-1}),\qquad \sum_jh_j\in\mathcal G.
+\end{equation}
+The resulting linear subspace $C\subset H^m$ is isomorphic to $\mathcal G\oplus K^{m-1}$.
+\end{theorem}
+\begin{proof}
+The conditions are necessary by the contraction identities. Conversely, Fourier transformation makes them equivalent to $\widehat h_0\in\mathcal G$ and $\widehat h_l\in\ker L$ for $l>0$. Lift the first to a form and the others to their unique tangential representatives; apply Theorem~\ref{t:realize}. The Fourier transform is invertible, giving the isomorphism.
+\end{proof}
+
+\begin{corollary}[Common kernel]\label{c:kernel}
+The joint map $A\mapsto(x\wedge F_j(A))_{j=0}^{m-1}$ has rank $R-\triv$. In the notation of \cite[Problem 3.8]{ASS}, its common kernel has dimension
+\begin{equation}\boxed{\dim K_{n,m}=n^m-s-(m-1)k+\triv.}\label{eq:kernel}\end{equation}
+Its kernel is the invisible contraction subspace plus, for even order, the one-dimensional fully symmetric tensor of $q_0^{m/2}$.
+\end{corollary}
+\begin{proof}
+Wedge identifies the quotient $H$ injectively with its coefficient image; Theorem~\ref{t:compat} yields the rank. If all contractions are radial, their Fourier nonzero components are radial and tangential, hence vanish; the zero component is a radial gradient. The direct decomposition follows.
+\end{proof}
+For $m=2$ the same argument gives the scalar-matrix kernel of dimension one, consistent with the known matrix case.
+
+\section{Dimension of the eigencompatibility variety}
+\subsection{Coefficient model}
+Let $X=\overline{\{([h_0],\ldots,[h_{m-1}]):(h_j)\in C,\ h_j\ne0\}}\subset(\PP H)^m$. This is an irreducible image of $\PP C$. Since $L|_{\mathcal G}$ is onto, the common $L$-value is nonzero on a dense open set. There each projective block may be rescaled uniquely to the same nonzero $L$-value up to a simultaneous scalar. In coordinates, choose a functional $\ell\in Q^*$ and normalize $\ell(L(h_j))=1$ on the corresponding chart. This gives an explicit rational inverse to the map from $\PP C$.
+\begin{theorem}\label{t:dim}
+The coefficient variety $X$ is rational of dimension
+\begin{equation}\label{eq:dim}
+D=R-\triv-1=(m-1)n\binom{n+m-2}{m-1}-(m-2)\binom{n+m-1}{m}-\triv-1.
+\end{equation}
+\end{theorem}
+
+\subsection{Transfer to eigenpoint configurations: elementary reconstruction}
+Here the eigencompatibility variety $\EC_{n,m}$ means the closure of the generic $m$-tuple of unordered eigenpoint configurations in the product of symmetric powers as in \cite{ASS}; the analogous Hilbert-scheme closure has the same dimension. We provide an interpolation proof of the generic recovery step rather than assume every degenerate zero scheme uniquely determines a section.
+\begin{proposition}[Generic single-mode recovery]\label{p:recover}
+For $m\ge3$, a general degree-$(m-1)$ polynomial vector field modulo radial fields is determined up to nonzero scalar by its reduced projective eigenpoint configuration.
+\end{proposition}
+\begin{proof}
+Let $d=m-2\ge1$ and $F_i=x_i^{d+1}$. Its eigenpoints consist of the nonzero vectors with coordinates in $\{0\}\cup\mu_d$, up to common scaling, where $\mu_d$ are the $d$-th roots of unity. In a chart with one coordinate equal to 1, the equations are $z_j^{d+1}-z_j=0$ and the roots are simple. There are $((d+1)^n-1)/d$ projective eigenpoints. Suppose $x\wedge G$ vanishes on all of them, for a degree-$(d+1)$ field $G$. On the grid with $x_i=0$, $G_i$ vanishes; the grid ideal in the remaining variables is generated by $x_j^{d+1}-x_j$. A homogeneous degree-$(d+1)$ polynomial in those variables cannot have zero grid remainder unless it is zero: its pure powers reduce to distinct linear terms and the other monomials are unchanged. Hence $G_i=x_i p_i$ with $p_i$ homogeneous of degree $d$.
+
+On the grid with $x_i,x_j\in\mu_d$ and the other coordinates in $\{0\}\cup\mu_d$, the polynomial $p_i-p_j$ vanishes. Reduction by $x_i^d-1,x_j^d-1$ and the other grid polynomials shows $p_i-p_j=c_{ij}(x_i^d-x_j^d)$: only the two pure powers of degree $d$ can reduce to constants. Consistency across triples forces a common $c$ (and there is only one pair for $n=2$). Thus $G=cF+xp$ for a homogeneous $p$ of degree $d$. This proves that the linear evaluation kernel modulo radial fields is one-dimensional at the diagonal example.
+
+The locus of sections with simple isolated eigenpoints is a nonempty open set: the zero incidence scheme is proper over the field parameter space and on this locus the fibers are reduced of the fixed finite degree (the top Chern class of $T_{\PP^{n-1}}(m-2)$, or the usual generic count \cite{ASS}). After passing to the finite cover ordering these points, the rank of their linear wedge-evaluation matrix is lower semicontinuous. The diagonal example gives maximal rank, so the one-dimensional kernel condition holds on a nonempty open set. The kernel line is recovered by linear algebra and is unchanged by permuting the points, hence gives a rational inverse on the configuration image.
+\end{proof}
+
+\begin{corollary}[Configuration dimension]\label{c:dim}
+The coefficient model $X$ is birational to $\EC_{n,m}$; in particular $\dim\EC_{n,m}=D$ as in \eqref{eq:dim}.
+\end{corollary}
+\begin{proof}
+Each mode projection of $C$ is onto $H$ (any field is a contraction of some tensor), so the open recovery condition can be imposed simultaneously in all modes. Irreducibility ensures the resulting open subset is dense. Apply Proposition~\ref{p:recover} componentwise. A rational inverse yields equality of dimensions. The same dense reduced locus is present in the Hilbert model.
+\end{proof}
+For $n=2$ this gives $m^2-m+1$ for odd $m$ and $m^2-m$ for even $m$, reproducing \cite[Theorem 5.5]{Abo}. For $n>2$ we have not found the formula in the searched sources; this is a candidate generalization requiring priority review.
+
+\section{Global coefficient equations and the boundary}
+Write $b_j=h_j\bmod\mathcal G\in W=H/\mathcal G$, and $w_j=L(h_j)\in Q$. Since $L|_{\mathcal G}$ is onto, the map $H\to Q\oplus W$ is onto. Its kernel is $U=K\cap\mathcal G$ of dimension $u=p-\triv>0$. Set $b=\dim W=k-u$. A choice of linear splitting gives coordinates $(w_j,u_j,b_j)\in Q\oplus U\oplus W$. In these coordinates $C$ has the particularly simple equations: $w_j=w_0$ for all $j$ and $\sum_j b_j=0$, with $u_j$ arbitrary.
+
+Define $N=[w_0\;\cdots\;w_{m-1}]$ and a linear map $M(h):\C^m\to Q^{m-1}\oplus W$ by
+\begin{equation}\label{eq:M}
+M(h)c=\big((c_j w_j-c_0w_0)_{j=1}^{m-1},\ \sum_{j=0}^{m-1}c_j b_j\big).
+\end{equation}
+\begin{theorem}[Global rank characterization]\label{t:global}
+For every tuple of nonzero projective coefficient blocks, including boundary blocks with zero $L$-value,
+\begin{equation}\label{eq:global}
+\boxed{([h_j])\in X\quad\Longleftrightarrow\quad \rank N\le1,\quad \rank M(h)<m.}
+\end{equation}
+In particular the $2\times2$ minors of $N$ and all maximal ($m\times m$) minors of $M$ define $X$ set-theoretically in $(\PP H)^m$.
+\end{theorem}
+\begin{proof}
+Both rank conditions are multihomogeneous and closed, and hold on the image of $C$ by choosing nonzero block scalings. Thus they hold on $X$. For sufficiency first assume every $w_j\ne0$. Rank one allows $w_j=a_j w$ with all $a_j\ne0$; a nonzero vector in $\ker M$ must have all components nonzero with $c_ja_j$ constant. Rescale the blocks by $c_j$ and use \eqref{eq:linear}.
+
+Now let $Z=\{j:w_j=0\}$ be nonempty. If any $w_j$ is nonzero, rank one gives a common line $\C w$ and $w_j=a_j w$ off $Z$. If all are zero, choose any nonzero $w\in Q$ (here $a=\dim Q>0$). A nonzero kernel vector of $M$ is supported in $Z$ and satisfies $\sum_{j\in Z}c_j^0 b_j=0$. In the all-zero case this is exactly the remaining condition. Choose $j_*\in Z$ with $c^0_{j_*}\ne0$. For parameter $t\ne0$ put
+\[
+c_j(t)=\begin{cases}c_j^0&j\in Z,\ c_j^0\ne0,\\t&j\in Z,\ c_j^0=0,\\t^2/a_j&j\notin Z.\end{cases}
+\quad w_j(t)=\frac{t^2}{c_j(t)}w.
+\]
+Keep every $u_j$ and $b_j$ except $b_{j_*}$ fixed, and put
+\[
+b_{j_*}(t)=-\frac{\sum_{j\ne j_*}c_j(t)b_j}{c_{j_*}(t)}.
+\]
+All blocks converge to the prescribed representatives (in particular the last identity converges to $b_{j_*}$); for general nonzero $t$ they remain nonzero and all $w_j(t)$ are nonzero. They satisfy $c_j(t)w_j(t)=t^2w$ and $\sum c_j(t)b_j(t)=0$. The perturbed tuple belongs to the open image of $C$, proving the desired closure statement. This argument also shows the necessity of retaining the separate rank-one condition when zero blocks occur.
+\end{proof}
+
+\begin{remark}[Prime ideal versus minors]
+Fix a nonzero $\ell\in Q^*$ and $t_j=\ell(w_j)$, $T_0=\prod_j t_j$. Let $J$ be generated by the two-minors of $N$ and the components of $\sum_j b_j\prod_{i\ne j}t_i$. In the polynomial coordinate ring of all blocks, $J[T_0^{-1}]$ is prime: on this chart $w_j/t_j$ are equal and the sole other relation is $\sum b_j/t_j=0$ in independent split coordinates. The ideal of the multicone over $X$ is therefore $J:T_0^\infty$, by contraction from the localization and density of the chart. Theorem~\ref{t:global} provides global set-theoretic equations without computing a saturation. We do not assert that the displayed minors alone generate the prime ideal scheme-theoretically. Nor do these coefficient coordinates equal Chow coordinates for $n>2$.
+\end{remark}
+
+\begin{corollary}[Boundary strata]\label{c:boundary}
+For a specified nonempty set $Z$ of exactly $r<m$ zero $w$-blocks, the corresponding locally closed stratum has codimension $\max(1,r-b)$ in $X$. The all-zero stratum has codimension $a-1+\max(1,m-b)$. All such strata are nonempty and irreducible.
+\end{corollary}
+\begin{proof}
+For $r<m$ choose the common line in $\PP Q$ (dimension $a-1$). Each of the $m-r$ nonzero blocks has an affine $k$-dimensional fiber after normalizing its $w$-value. Each zero block is in $\PP K$ (dimension $k-1$). By \eqref{eq:global} the sole remaining condition is that the $r$ columns $b_j$ for $j\in Z$ have rank less than $r$. This determinantal condition has codimension $\max(b-r+1,0)$ in the $b\times r$ matrix space. It has the same codimension after adjoining free $U$-coordinates and restricting to nonzero projective blocks, since $u>0$ ensures nonemptiness. The rank locus is irreducible and the local bundle over $\PP Q$ has irreducible fibers; the dimension is
+\[
+a-1+mk-r-\max(b-r+1,0).
+\]
+Subtract it from $D=a-1+mk-b$. If $r=m$, no common line needs to be chosen; the dimension is $m(k-1)-\max(b-m+1,0)$, giving the second formula and irreducibility by the same rank argument.
+\end{proof}
+
+\begin{corollary}[Simultaneous eigen-equations]\label{c:diag}
+The intersection of $X$ with the diagonal copy of $\PP H$ is, set-theoretically,
+\[\PP\mathcal G\ \cup\ \PP K.\]
+Every such diagonal coefficient tuple is realized by an actual tensor (not only a limiting tuple).
+\end{corollary}
+\begin{proof}
+If $h_j=h$ and $L(h)\ne0$, any common scaling must be constant, and compatibility forces $h\in\mathcal G$. If $L(h)=0$, choose nonzero scalars summing to zero (e.g. all $m$-th roots of unity), so $\sum c_jh=0$ and all common $L$-values vanish. Conversely either condition suffices by Theorem~\ref{t:compat}. On the open set where the configurations determine their coefficient lines, this also gives the corresponding simultaneous-configuration criterion. No assertion is made about all degenerate diagonal points in the Hilbert or Chow compactification.
+\end{proof}
+
+\subsection{An explicit test on the reduced point-configuration chart}
+For an ordered list of $N=((m-1)^n-1)/(m-2)$ distinct projective points $X_j$, let $E_j(X_j)$ be the evaluation matrix of $x\wedge F(x)$ in a fixed basis of $H$. Its columns are indexed by basis fields and its rows by points and wedge components; entries are homogeneous polynomials in the chosen point coordinates. Put $h=\dim H$. On the chart where $\rank E_j=h-1$, choose $h-1$ independent rows; their signed maximal cofactors form a nonzero vector $v_j$ representing the kernel line. Impose the equations $E_jv_j=0$ (equivalently, the $h$-minors of $E_j$) and apply Theorem~\ref{t:global} to $([v_j])$. On the further open set where the recovered sections have reduced finite eigenpoint schemes, the given $N$ distinct points exhaust each zero scheme. Thus these substitutions give polynomial compatibility tests in actual point coordinates on a dense chart of the configuration variety. They are independent of the chosen independent rows and of the ordering of each configuration. This is an explicit test for that chart, not a global Chow/Hilbert ideal: degeneration can invalidate the cofactor recovery, and taking a closure after the change of coordinates requires additional elimination.
+
+\section{Projection geometry and multidegree}
+For any proper nonempty subset $I$ of output modes, projection of $C$ to these blocks has affine dimension $a+|I|k$: the omitted block can absorb the missing $W$-sum. Hence the projected coefficient variety has dimension $a-1+|I|k$, with no constraint beyond proportional $w$-values in its closure. The full projection dimension is $D$. Since $X$ is the image closure of the linear projections of $\PP C$ with trivial common kernel, Li's multidegree theorem \cite[Theorem 1.1]{Li} applies. In the convention where $\alpha_j$ general hyperplanes are imposed in factor $j$, $\sum_j\alpha_j=D$, the multidegree is
+\begin{equation}\label{eq:md}
+\deg_{\alpha}X=\begin{cases}
+1&\displaystyle\sum_{j\in I}\alpha_j\le a-1+|I|k\text{ for every proper nonempty }I,\\
+0&\text{otherwise}.
+\end{cases}
+\end{equation}
+This is a specialization of existing general theory, not a new multidegree theorem. In addition, Li's result implies the coefficient variety is Cohen--Macaulay in the sense of that theorem. These claims apply to $X$, not automatically to the birational configuration compactification.
+
+\section{Exact computational checks and reproducibility}
+The accompanying Python code uses integer Gaussian elimination modulo primes for the joint contraction and wedge coefficient maps and for interpolation at diagonal eigenpoints. The modular computations check the predicted ranks on 11 shapes. For contraction maps, a nonzero minor modulo a prime is a characteristic-zero rank lower bound; the general proof supplies the upper bound. For interpolation, the grid reductions above prove the result in characteristic zero and the modular tests check analogous finite-field identities in characteristics in which the grid splits. A second test samples rational split-coordinate blocks and checks the rank criterion against the separate boundary dependence condition. Rational deformation witnesses are evaluated exactly at three rational parameters for each accepted boundary sample. These are finite tests of the proofs, not independent proofs of general validity or novelty.
+
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+$n$ & $m$ & $R$ & $\dim K_{n,m}$ & $D$\\\midrule
+2&3&8&0&7\\
+2&4&14&3&12\\
+2&5&22&10&21\\
+3&3&26&1&25\\
+3&4&60&22&58\\
+3&5&117&126&116\\
+4&4&170&87&168\\
+4&5&392&632&391\\
+5&6&2310&13316&2308\\\bottomrule
+\end{tabular}
+\end{center}
+The last row is computed directly from the proved formulas and was not included in the dense modular rank tests. It corrects an arithmetic error in an earlier working summary. The script outputs dimension tables, modular interpolation ranks, contraction ranks, and rational boundary checks in CSV files. No large tensor eigensolver benchmark is claimed.
+
+\section{Limitations and research status}
+The key mathematical steps are Theorem~\ref{t:realize}, Corollary~\ref{c:kernel}, Theorem~\ref{t:dim} with Proposition~\ref{p:recover}, and Theorem~\ref{t:global}. The common kernel and dimension formulas address specific questions in earlier literature, conditional on independent review and literature priority. The global coefficient model is explicit, including zero-$L$ boundary blocks; a birational transfer does not provide full equations on the Chow/Hilbert compactification. Remaining work includes a literature and priority check with the relevant recent collaborations, analysis of degeneracies of the configuration map, and scheme-theoretic minimal generators and singularities. The earlier numerical perturbation research is a separate project and is archived without reasserting all of its claims here.
+
+\begin{thebibliography}{99}
+\bibitem{ASS} H. Abo, A. Seigal, and B. Sturmfels, Eigenconfigurations of tensors, \emph{Contemporary Mathematics} 685 (2017), 1--25. \url{https://arxiv.org/abs/1505.05729}.
+\bibitem{Ges} F. Gesmundo, Geometry of tensors: open problems and research directions, arXiv:2304.10570 (2023). \url{https://arxiv.org/abs/2304.10570}.
+\bibitem{Abo} H. Abo, Recent developments in the theory of tensor eigenvectors, AGATES research report, Section 5. \url{https://agates.mimuw.edu.pl/index.php/research-reports-and-notes.html}.
+\bibitem{BGV1} V. Beorchia, F. Galuppi, and L. Venturello, Eigenschemes of ternary tensors, \emph{SIAM Journal on Applied Algebra and Geometry} 5 (2021), 620--650. \href{https://doi.org/10.1137/20M1355410}{doi:10.1137/20M1355410}.
+\bibitem{BGV2} V. Beorchia, F. Galuppi, and L. Venturello, Equations of tensor eigenschemes, \emph{Mathematics of Computation} 93 (2024), 589--602. \href{https://doi.org/10.1090/mcom/3882}{doi:10.1090/mcom/3882}.
+\bibitem{CO} A. Campillo and J. Olivares, Foliations by curves uniquely determined by minimal subschemes of its singularities, \emph{Journal of Singularities} 18 (2018), 105--113. \href{https://doi.org/10.5427/jsing.2018.18g}{doi:10.5427/jsing.2018.18g}.
+\bibitem{Li} B. Li, Images of rational maps of projective spaces, \emph{International Mathematics Research Notices} (2018), 4190--4228. \href{https://doi.org/10.1093/imrn/rnx003}{doi:10.1093/imrn/rnx003}.
+\end{thebibliography}
+\end{document}
