@@ -37,6 +37,6 @@ jobs:
         working-directory: formal
         run: |
           set -o pipefail
-          lake build ConcreteRank ProjectiveCharts 2>&1 | tee verification.log
+          lake build ConcreteCharts RecoveryChart 2>&1 | tee verification.log
           if grep -q 'sorryAx' verification.log; then exit 1; fi
           if grep -q 'declaration uses.*sorry' verification.log; then exit 1; fi
