@@ -555,16 +555,19 @@ def radialGradientSpace (d : ℕ) : Submodule K R where
     · rw [smul_eq_C_mul]
       exact hf.C_mul c
     · intro i j
-      simp only [map_smul, mul_smul_comm, hfw i j]
+      rw [(pderiv j).map_smul, (pderiv i).map_smul, mul_smul_comm, mul_smul_comm, hfw i j]
 
 theorem radialGradientSpace_odd [Nontrivial ι] (d : ℕ) (hodd : d % 2 = 1) :
     radialGradientSpace (K := K) (ι := ι) d = ⊥ := by
   ext f
   constructor
   · intro hf
-    exact Submodule.mem_bot.mpr (radial_gradient_odd d f hf.1 hf.2 hodd)
+    have h := radial_gradient_odd d f hf.1 hf.2 hodd
+    rw [h]
+    exact Submodule.zero_mem _
   · intro hf
-    rw [Submodule.mem_bot.mp hf]
+    have h : f = 0 := by simpa using hf
+    rw [h]
     exact Submodule.zero_mem _
 
 theorem radialGradientSpace_even [Nontrivial ι] (k : ℕ) :
