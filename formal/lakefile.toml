@@ -9,3 +9,12 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "Eigencompatibility"
+
+[[lean_lib]]
+name = "AlgebraicKernel"
+
+[[lean_lib]]
+name = "ConcreteContractions"
+
+[[lean_lib]]
+name = "ConcreteFourier"
