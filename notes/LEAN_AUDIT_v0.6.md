@@ -11,6 +11,8 @@ Lean 4.19.0, mathlib v4.19.0. Status: partial formal verification of the manuscr
 
 All the named verified declarations above depend only on `propext`, `Classical.choice`, and `Quot.sound`. A failed workflow is not a successful whole-project build, even if some individual declarations are verified independently.
 
+- [Run 26](https://github.com/Hemilt0n/tensor-eigencompatibility/actions/runs/48342467873), source commit `3e509ae26f7406987c112552b926e993b93e9a92`: all four proof stages (abstract, concrete polynomial, concrete tensor, and concrete Fourier/common kernel) completed successfully, including the axiom audits. This verifies `actual_common_kernel_radial`, `actual_common_kernel_odd` and `actual_common_kernel_even` together with Fourier synthesis/recovery and the complex interpolation theorem. The cache/cleanup stages are not mathematical proof steps.
+
 ## Scope
 
 - `formal/Eigencompatibility.lean`: abstract linear-algebra reduction.
