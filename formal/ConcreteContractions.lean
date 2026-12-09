@@ -227,6 +227,7 @@ theorem wordField_first (d : ℕ) (a b : I) (w : Fin d → I) :
     wordField (K := K) (Fin.cons a w) 0 b =
       if a = b then wordForm w else 0 := by
   classical
+  letI : DecidableEq (Fin (d+1)) := Classical.decEq _
   simp only [wordField, Fin.cons_zero]
   split_ifs <;> try rfl
   let v : Fin (d+1) → I := Fin.cons a w
