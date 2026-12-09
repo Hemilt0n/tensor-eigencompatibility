@@ -149,15 +149,22 @@ theorem tangWedge_zero [Nontrivial ι] (d : ℕ) (g : Tang (K := K) (ι := ι) d
 
 theorem tangWedge_injective [Nontrivial ι] (d : ℕ) :
     Function.Injective (tangWedge (K := K) (ι := ι) d) := by
-  have hker : LinearMap.ker (tangWedge (K := K) (ι := ι) d) = ⊥ := by
-    apply le_antisymm
-    · intro g hg
-      have hz : tangWedge (K := K) (ι := ι) d g = 0 := hg
-      have he := tangWedge_zero d g hz
-      rw [he]
-      exact Submodule.zero_mem _
-    · exact bot_le
-  exact (LinearMap.ker_eq_bot (f := tangWedge (K := K) (ι := ι) d)).mp hker
+  intro g h he
+  have hz : tangWedge (K := K) (ι := ι) d (g-h) = 0 := by
+    funext a b
+    have hh := congrFun (congrFun he a) b
+    change X a * (g.1 b : R) - X b * (g.1 a : R) =
+      X a * (h.1 b : R) - X b * (h.1 a : R) at hh
+    change X a * ((g.1 b : R) - (h.1 b : R)) -
+      X b * ((g.1 a : R) - (h.1 a : R)) = 0
+    linear_combination hh
+  have hh := tangWedge_zero d (g-h) hz
+  apply Subtype.ext
+  funext a
+  apply Subtype.ext
+  have hc := congrArg (fun v : Tang (K := K) (ι := ι) d => (v.1 a : R)) hh
+  change (g.1 a : R) - (h.1 a : R) = 0 at hc
+  exact sub_eq_zero.mp hc
 
 theorem gradWedge_zero_iff (d : ℕ) (f : Hom K ι (d+1)) :
     gradWedge d f = 0 ↔
