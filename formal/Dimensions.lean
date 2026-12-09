@@ -157,7 +157,7 @@ theorem tangWedge_injective [Nontrivial ι] (d : ℕ) :
       rw [he]
       exact Submodule.zero_mem _
     · exact bot_le
-  exact LinearMap.ker_eq_bot.mp hker
+  exact (LinearMap.ker_eq_bot (f := tangWedge (K := K) (ι := ι) d)).mp hker
 
 theorem gradWedge_zero_iff (d : ℕ) (f : Hom K ι (d+1)) :
     gradWedge d f = 0 ↔
