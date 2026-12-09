@@ -76,3 +76,12 @@ jobs:
           lake env lean Dimensions.lean 2>&1 | tee -a dimensions.log
           if grep -q 'sorryAx' dimensions.log; then exit 1; fi
           if grep -q 'declaration uses.*sorry' dimensions.log; then exit 1; fi
+      - name: End-to-end concrete rank theorem
+        if: always()
+        working-directory: formal
+        run: |
+          set -o pipefail
+          lake build ConcreteRank 2>&1 | tee rank.log
+          lake env lean ConcreteRank.lean 2>&1 | tee -a rank.log
+          if grep -q 'sorryAx' rank.log; then exit 1; fi
+          if grep -q 'declaration uses.*sorry' rank.log; then exit 1; fi
