@@ -3,6 +3,9 @@ import ConcreteFourier
 /-! Concrete finite-dimensional coefficient spaces and rank computation.
 The parameter d is m-1, not the tensor order. -/
 
+set_option synthInstance.maxHeartbeats 1000000
+set_option maxHeartbeats 2000000
+
 namespace Eigencompatibility.Dimensions
 noncomputable section
 open scoped BigOperators Classical
@@ -100,9 +103,9 @@ theorem tang_finrank_add (d : ℕ) :
   have hr := LinearMap.finrank_range_add_finrank_ker (dotMap (K := K) (ι := ι) d)
   have hs : Function.Surjective (dotMap (K := K) (ι := ι) d) :=
     fun f => ⟨meanGrad d f,dot_mean d f⟩
-  rw [LinearMap.range_eq_top.mpr hs, Module.finrank_top,
+  rw [LinearMap.range_eq_top.mpr hs, finrank_top,
     hom_finrank, fields_finrank] at hr
-  exact Nat.add_comm _ _ |>.trans hr
+  exact (Nat.add_comm _ _).trans hr
 
 def wedgeField (d : ℕ) : Fields K ι d →ₗ[K] Equations K ι where
   toFun g a b := X a * (g b : R) - X b * (g a : R)
