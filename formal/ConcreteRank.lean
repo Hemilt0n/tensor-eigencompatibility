@@ -1,5 +1,8 @@
 import Dimensions
 
+set_option synthInstance.maxHeartbeats 1000000
+set_option maxHeartbeats 2000000
+
 namespace Eigencompatibility.Dimensions
 noncomputable section
 open scoped BigOperators Classical
@@ -189,7 +192,7 @@ theorem joint_rank [Nonempty ι] (d : ℕ) (hd : 0 < d) :
     change meanGrad d f = meanGrad d g at h
     exact (dot_mean d f).symm.trans ((congrArg (dotMap d) h).trans (dot_mean d g))
   have hr := Eigencompatibility.coupled_rank_add_kernel d U J hJ
-  rw [LinearMap.ker_eq_bot.mpr hU, Module.finrank_bot, add_zero,
+  rw [LinearMap.ker_eq_bot.mpr hU, finrank_bot, add_zero,
     hom_finrank,tang_finrank] at hr
   change Module.finrank K (LinearMap.range (projectedJoint d Q)) = _
   rw [projected_range_eq d hd Q]
