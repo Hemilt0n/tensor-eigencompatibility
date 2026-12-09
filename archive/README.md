@@ -1,0 +1,3 @@
+# Earlier research snapshots
+
+The original v4 ZIP is preserved byte-for-byte. Earlier v1--v3 work concerns numerical perturbation, SDP and certified eigenpair computation and is separate from the current algebraic manuscript. The complete original ZIP archives and the compiled paper PDF remain in the local v0.5 bundle; their SHA-256 checksums are recorded in `SHA256SUMS`. Selected earlier manuscripts and data are copied into subdirectories when available. These earlier results have not all been independently reverified in v0.5; consult the corrections and scope in `../notes/RESEARCH_STATUS.md`.
