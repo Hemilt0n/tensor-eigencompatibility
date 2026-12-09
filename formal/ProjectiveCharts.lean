@@ -112,7 +112,7 @@ def chartCoordinates [FiniteDimensional K C] (x0 : Chart C ell j0) :
     Chart C ell j0 ≃ (Fin (Module.finrank K C - 1) → K) :=
   by
     letI : Module.Free K ↥(LinearMap.ker (commonFunctional C ell j0)) :=
-      Module.Free.of_divisionRing K _
+      Module.Free.of_divisionRing K ↥(LinearMap.ker (commonFunctional C ell j0))
     exact (chartKernelEquiv x0).trans
       (Module.finBasisOfFinrankEq K _ (chart_kernel_dimension x0)).equivFun.toEquiv
 
