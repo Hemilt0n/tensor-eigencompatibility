@@ -1,60 +1,56 @@
-# Tensor eigencompatibility: cyclic Fourier structure
+# Dimensions of Tensor Eigencompatibility Varieties via Cyclic Fourier Decomposition
 
-**Working research draft v0.5 | 2026-12-09 | not submitted or peer reviewed.**
+**Working manuscript v0.6 | 2026-12-09 | not submitted or peer reviewed**
 
-高阶张量特征相容性簇的循环傅里叶结构、维数与定义方程。研究对象为全部输出指标的射影特征方程，而非单个 Z-特征对的数值求解。英文 LaTeX 研究稿、精确计算验证、研究笔记和第四轮研究档案已提交。原本地 Git Bundle 包含编译版 PDF 和完整历史档案。
+高阶张量特征相容性簇的循环傅里叶分解与维数。当前论文聚焦公共核、联合缩并的频率结构及特征相容性簇维数，不以机器学习、压缩或数值加速为主要贡献。
 
-## Main results / 主要结果
+## Current manuscript
 
-For vector dimension n >= 2, tensor order m >= 3, let s = C(n+m-1,m), k = n C(n+m-2,m-1)-s, e = 1 for even m and 0 otherwise. The manuscript derives:
+- [LaTeX manuscript v0.6](paper/main.tex)
+- [Exact rank verification](paper/verify_dimensions.py)
+- [Joint, wedge, and projective ranks](paper/results/contraction_ranks.csv)
+- [Unit-root interpolation checks](paper/results/interpolation.csv)
+- [Dimension table](paper/results/dimensions.csv)
+- [Proof audit and research scope](notes/DIMENSION_STATUS_v0.6.md)
 
-- Joint contraction rank R = s + (m-1)k, independent Fourier-mode realization and minimum-norm lift.
-- Common kernel dimension n^m - R + e, addressing the linear-kernel question in Abo--Seigal--Sturmfels, Problem 3.8.
-- Eigencompatibility variety dimension R - e - 1, with a constructive generic interpolation proof transferring the coefficient model to actual eigenpoint configurations.
-- Global set-theoretic rank conditions in projective equation-coefficient coordinates, a prime-ideal saturation description, dimensions of zero-block boundary strata, and the diagonal locus.
-- A specialization of Binglin Li's known multidegree theorem to the coefficient model.
+Let n >= 2 denote the vector-space dimension and m >= 3 the tensor order. Put
+`R = binom(n+m-1,m) + (m-1)^2 binom(n+m-2,m)` and let e be 1 for even m, 0 for odd m.
 
-These are candidate results, not a certified claim of publication priority. The global ideal in the Hilbert/Chow coordinates remains open in this draft. See `notes/RESEARCH_STATUS.md` for scope, corrections and literature audit.
+The main theorem gives:
 
-## Layout
+- Common kernel: `dim K_(n,m) = n^m - R + e`.
+- Eigencompatibility variety: `dim EC_(n,m) = R - e - 1`.
+- The generic coefficient model and the eigenpoint-configuration variety are birational; in particular the latter is rational.
 
-```
-paper/main.tex           Self-contained English manuscript
-paper/main.pdf           Build locally with LaTeX (in the original bundle)
-code/verify.py           Exact modular and rational checks
-results/*.csv            Fresh v0.5 results
-results/run.log          Verification run summary
-notes/RESEARCH_STATUS.md Chinese research/status notes and literature
-archive/                v4 snapshot and selected earlier research files
-requirements.txt         Python dependencies
-```
+The proof uses independent realization of the cyclic Fourier modes, the quotient by radial vector fields, and a unit-root-grid interpolation argument that recovers a general vector field from its reduced eigenpoint configuration up to scale and radial addition.
 
-## Reproduce
+The formulas address [Abo–Seigal–Sturmfels, Problem 3.8](https://arxiv.org/abs/1505.05729) and the dimension part of [Gesmundo, Problem 11](https://arxiv.org/abs/2304.10570). The binary dimension formula was already reported by [Abo, Theorem 5.5](https://agates.mimuw.edu.pl/images/notes_and_reports/Abo_Recent_developments_in_the_theory_of_tensor_eigenvectors.pdf), from joint work with Buczynski and Woo. Priority of the general result remains to be independently confirmed.
+
+## Reproduce the focused checks
 
 Python 3.10+ and NumPy/SymPy:
 
 ```sh
 python -m pip install -r requirements.txt
-python code/verify.py
+python paper/verify_dimensions.py
 ```
 
-Expected: 11 interpolation ranks, 11 pairs of contraction ranks, 140 boundary decisions, 252 rational curve checks, and a counterexample to the maximal-minor-only condition. The modular and rational tests are exact within their stated fields. They do not replace the general proofs. The five-dimensional order-six row is evaluated from the formula, not a dense rank experiment.
+The script writes the CSV files to `paper/results/`. Expected output: 11 interpolation checks and 11 triples of joint, wedge, and projective ranks. The calculations are exact over the indicated finite fields. They test the proof; they are not a general proof or a claim of publication priority. The (n,m)=(5,6) row in the paper is evaluated from the formula, not a dense rank computation.
 
-Compile with TeX Live or an equivalent distribution:
+Compile the current manuscript with TeX Live:
 
 ```sh
 cd paper
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-No author name, affiliation, submission or license has been assumed. Decide these before external publication.
+## Earlier research preserved
 
-## Repository status
+- [Broader v0.5 manuscript](paper/archive/main-v0.5.tex): coefficient equations, boundary strata, multidegree and exploratory extensions.
+- `code/verify.py`, `results/`, and `notes/RESEARCH_STATUS.md`: historical v0.5 verification and research record.
+- [Application study v0.1](applications/v0.1/README.md): separate compatibility-constrained tensor field learning experiments.
+- [Earlier research archives](archive/README.md): earlier numerical and algebraic research snapshots.
 
-This is an authorized upload to the existing public GitHub repository. No license or final authorship has been assigned. The manuscript is unreviewed and publication priority is unverified.
+The earlier work is preserved for research continuity and is not claimed as a result of the focused v0.6 paper.
 
-The original local v0.5 Git bundle/ZIP additionally contains the compiled PDF and the complete binary snapshots for v1--v3. The current upload contains the exact TeX source, current verification code/results, and the original v4 archive; see `archive/README.md` for the archive manifest. PDF can be regenerated with the command above.
-
-## Application study v0.1 (2026-12-09)
-
-See [compatibility-constrained tensor field learning](applications/v0.1/README.md) for the new manuscript, exact identifiability and weighted risk results, synthetic/real-image experiments, Python reproduction code, and full-precision numerical records. This is a separate exploratory application study; see its limitations before interpreting performance claims.
+No final authorship, affiliation, submission, or license is assumed. This is an authorized upload to the existing public GitHub repository, not a peer-reviewed publication. Independent mathematical review and priority verification are outstanding.
