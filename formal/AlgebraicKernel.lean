@@ -527,3 +527,86 @@ end Eigencompatibility
 #print axioms Eigencompatibility.grid_component_divisible
 #print axioms Eigencompatibility.grid_pair_difference
 #print axioms Eigencompatibility.diagonal_grid_reconstruction
+
+namespace Eigencompatibility
+noncomputable section
+open MvPolynomial
+open scoped BigOperators Classical
+variable {K ι : Type*} [Field K] [CharZero K] [Fintype ι]
+local notation "R" => MvPolynomial ι K
+
+/-- The concrete homogeneous radial-gradient kernel, as a submodule. -/
+def radialGradientSpace (d : ℕ) : Submodule K R where
+  carrier := {p | p.IsHomogeneous d ∧ ∀ i j, X i * pderiv j p = X j * pderiv i p}
+  zero_mem' := by
+    constructor
+    · exact isHomogeneous_zero ι K d
+    · intro i j
+      simp
+  add_mem' := by
+    rintro f g ⟨hf,hfw⟩ ⟨hg,hgw⟩
+    constructor
+    · exact hf.add hg
+    · intro i j
+      simp only [map_add, mul_add, hfw i j, hgw i j]
+  smul_mem' := by
+    rintro c f ⟨hf,hfw⟩
+    constructor
+    · rw [smul_eq_C_mul]
+      exact hf.C_mul c
+    · intro i j
+      simp only [map_smul, mul_smul_comm, hfw i j]
+
+theorem radialGradientSpace_odd [Nontrivial ι] (d : ℕ) (hodd : d % 2 = 1) :
+    radialGradientSpace (K := K) (ι := ι) d = ⊥ := by
+  ext f
+  constructor
+  · intro hf
+    exact Submodule.mem_bot.mpr (radial_gradient_odd d f hf.1 hf.2 hodd)
+  · intro hf
+    rw [Submodule.mem_bot.mp hf]
+    exact Submodule.zero_mem _
+
+theorem radialGradientSpace_even [Nontrivial ι] (k : ℕ) :
+    radialGradientSpace (K := K) (ι := ι) (2*k) =
+      Submodule.span K ({(quad : R)^k} : Set R) := by
+  ext f
+  constructor
+  · intro hf
+    obtain ⟨c,hc⟩ := radial_gradient_even k f hf.1 hf.2
+    apply Submodule.mem_span_singleton.mpr
+    exact ⟨c,by rw [smul_eq_C_mul, ← hc]⟩
+  · intro hf
+    obtain ⟨c,hc⟩ := Submodule.mem_span_singleton.mp hf
+    rw [← hc, smul_eq_C_mul]
+    constructor
+    · exact (quad_hom.pow k).C_mul c
+    · exact quad_power_radial k c
+
+theorem radialGradientSpace_finrank_odd [Nontrivial ι] (d : ℕ)
+    (hodd : d % 2 = 1) :
+    Module.finrank K (radialGradientSpace (K := K) (ι := ι) d) = 0 := by
+  rw [radialGradientSpace_odd d hodd]
+  simp
+
+theorem radialGradientSpace_finrank_even [Nontrivial ι] (k : ℕ) :
+    Module.finrank K (radialGradientSpace (K := K) (ι := ι) (2*k)) = 1 := by
+  rw [radialGradientSpace_even k]
+  exact finrank_span_singleton (pow_ne_zero k quad_nonzero)
+
+/-- Complex specialization requires no extra primitive-root hypothesis. -/
+theorem diagonal_grid_reconstruction_complex [Nontrivial ι] (d : ℕ)
+    (hd : 0 < d) (G : ι → MvPolynomial ι ℂ)
+    (hG : ∀ i, (G i).IsHomogeneous (d+1))
+    (hgrid : ∀ x : ι → ℂ, (∀ i, x i ∈ rootGrid d) →
+      ∀ i j, x i * eval x (G j) = x j * eval x (G i)) :
+    ∃ (c : ℂ) (p : MvPolynomial ι ℂ), p.IsHomogeneous d ∧
+      ∀ i, G i = C c * X i ^ (d+1) + X i * p :=
+  diagonal_grid_reconstruction d hd _ (Complex.isPrimitiveRoot_exp d (ne_of_gt hd)) G hG hgrid
+
+end
+end Eigencompatibility
+
+#print axioms Eigencompatibility.radialGradientSpace_finrank_odd
+#print axioms Eigencompatibility.radialGradientSpace_finrank_even
+#print axioms Eigencompatibility.diagonal_grid_reconstruction_complex
