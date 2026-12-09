@@ -14,6 +14,7 @@ local notation "R" => MvPolynomial ι K
 theorem actual_joint_homogeneous (d : ℕ) (A : Tensor K (Fin (d+1)) ι)
     (j : Fin (d+1)) (a : ι) : (joint A j a).IsHomogeneous d := by
   classical
+  letI : DecidableEq (Fin (d+1)) := Classical.decEq _
   simp only [joint, Fintype.linearCombination_apply, Finset.sum_apply, Pi.smul_apply]
   apply IsHomogeneous.sum
   intro w _
@@ -71,14 +72,15 @@ def projectedJoint (d : ℕ) (Q : Fields K ι d →ₗ[K] H) :
     Tensor K (Fin (d+1)) ι →ₗ[K] (Fin (d+1) → H) where
   toFun A j := Q (jointHom d A j)
   map_add' A B := by funext j; simp only [map_add, Pi.add_apply]
-  map_smul' c A := by funext j; simp only [map_smul, Pi.smul_apply]
+  map_smul' c A := by funext j; simp only [map_smul, Pi.smul_apply, RingHom.id_apply]
 
 /-- This closes the previous range-equality hypothesis for every
 linear observation of the actual joint contractions. -/
 theorem projected_range_eq (d : ℕ) (hd : 0 < d) (Q : Fields K ι d →ₗ[K] H) :
     LinearMap.range (projectedJoint d Q) =
-      LinearMap.range (Eigencompatibility.coupled d (Q.comp (meanGrad d))
-        (Q.comp (LinearMap.ker (dotMap d)).subtype)) := by
+      LinearMap.range (Eigencompatibility.coupled (K := K) (P := Hom K ι (d+1))
+        (W := Tang (K := K) (ι := ι) d) (H := H) d (Q.comp (meanGrad d))
+        (Q.comp (LinearMap.ker (dotMap (K := K) (ι := ι) d)).subtype)) := by
   classical
   ext h
   constructor
@@ -184,19 +186,23 @@ theorem joint_rank [Nonempty ι] (d : ℕ) (hd : 0 < d) :
       Fields K ι d →ₗ[K] Fields K ι d))) =
       rankFormula (Fintype.card ι) d := by
   let Q : Fields K ι d →ₗ[K] Fields K ι d := LinearMap.id
-  let U := Q.comp (meanGrad d)
-  let J := Q.comp (LinearMap.ker (dotMap d)).subtype
+  let U : Hom K ι (d+1) →ₗ[K] Fields K ι d := Q.comp (meanGrad d)
+  let J : Tang (K := K) (ι := ι) d →ₗ[K] Fields K ι d :=
+    Q.comp (LinearMap.ker (dotMap (K := K) (ι := ι) d)).subtype
   have hJ : Function.Injective J := Subtype.val_injective
   have hU : Function.Injective U := by
     intro f g h
     change meanGrad d f = meanGrad d g at h
     exact (dot_mean d f).symm.trans ((congrArg (dotMap d) h).trans (dot_mean d g))
-  have hr := Eigencompatibility.coupled_rank_add_kernel d U J hJ
-  rw [LinearMap.ker_eq_bot.mpr hU, finrank_bot, add_zero,
+  have hr := Eigencompatibility.coupled_rank_add_kernel (K := K) (P := Hom K ι (d+1))
+    (W := Tang (K := K) (ι := ι) d) (H := Fields K ι d) d U J hJ
+  have hker : LinearMap.ker U = ⊥ := (LinearMap.ker_eq_bot (f := U)).mpr hU
+  rw [hker, finrank_bot, add_zero,
     hom_finrank,tang_finrank] at hr
   change Module.finrank K (LinearMap.range (projectedJoint d Q)) = _
   rw [projected_range_eq d hd Q]
-  change Module.finrank K (LinearMap.range (Eigencompatibility.coupled d U J)) = _
+  change Module.finrank K (LinearMap.range (Eigencompatibility.coupled (K := K) (P := Hom K ι (d+1))
+    (W := Tang (K := K) (ι := ι) d) (H := Fields K ι d) d U J)) = _
   rw [hr,rankFormula,show Fintype.card ι + (d+1)-1 = Fintype.card ι+d by omega]
   ring
 
@@ -204,16 +210,16 @@ theorem joint_rank [Nonempty ι] (d : ℕ) (hd : 0 < d) :
 theorem jointWedge_rank [Nontrivial ι] (d : ℕ) (hd : 0 < d) :
     Module.finrank K (LinearMap.range (jointWedge (K := K) (ι := ι) d)) +
       parity (d+1) = rankFormula (Fintype.card ι) d := by
-  have hr := Eigencompatibility.coupled_rank_add_kernel d
-    (gradWedge (K := K) (ι := ι) d) (tangWedge d) (tangWedge_injective d)
-  change Module.finrank K (LinearMap.range (Eigencompatibility.coupled d
-    ((wedgeField d).comp (meanGrad d))
-    ((wedgeField d).comp (LinearMap.ker (dotMap d)).subtype))) +
-      Module.finrank K (LinearMap.ker (gradWedge (K := K) (ι := ι) d)) = _ at hr
-  rw [← projected_range_eq d hd (wedgeField d),gradKernel_finrank,
-    hom_finrank,tang_finrank] at hr
-  change Module.finrank K (LinearMap.range (jointWedge (K := K) (ι := ι) d)) +
-    parity (d+1) = _ at hr
+  have hr := Eigencompatibility.coupled_rank_add_kernel (K := K)
+    (P := Hom K ι (d+1)) (W := Tang (K := K) (ι := ι) d) (H := Equations K ι) d
+    (gradWedge (K := K) (ι := ι) d) (tangWedge (K := K) (ι := ι) d)
+    (tangWedge_injective (K := K) (ι := ι) d)
+  have he : LinearMap.range (jointWedge (K := K) (ι := ι) d) =
+      LinearMap.range (Eigencompatibility.coupled (K := K) (P := Hom K ι (d+1))
+        (W := Tang (K := K) (ι := ι) d) (H := Equations K ι) d
+        (gradWedge (K := K) (ι := ι) d) (tangWedge (K := K) (ι := ι) d)) :=
+    projected_range_eq d hd (wedgeField (K := K) (ι := ι) d)
+  rw [← he,gradKernel_finrank,hom_finrank,tang_finrank] at hr
   rw [hr,rankFormula,show Fintype.card ι + (d+1)-1 = Fintype.card ι+d by omega]
   ring
 
