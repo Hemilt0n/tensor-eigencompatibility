@@ -110,10 +110,11 @@ image.  The parameter count is the finite dimension of the actual
 linear coefficient image minus one. -/
 def chartCoordinates [FiniteDimensional K C] (x0 : Chart C ell j0) :
     Chart C ell j0 ≃ (Fin (Module.finrank K C - 1) → K) :=
-  (chartKernelEquiv x0).trans
-    ((Module.finBasis K ↥(LinearMap.ker (commonFunctional C ell j0))).equivFun.toEquiv.trans
-      (Equiv.piCongrLeft' (fun _ : Fin (Module.finrank K ↥(LinearMap.ker (commonFunctional C ell j0))) => K)
-        (finCongr (chart_kernel_dimension x0))))
+  by
+    letI : Module.Free K ↥(LinearMap.ker (commonFunctional C ell j0)) :=
+      Module.Free.of_divisionRing
+    exact (chartKernelEquiv x0).trans
+      (Module.finBasisOfFinrankEq K _ (chart_kernel_dimension x0)).equivFun.toEquiv
 
 end
 end Eigencompatibility.ProjectiveCharts
