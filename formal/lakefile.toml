@@ -27,3 +27,9 @@ name = "ConcreteRank"
 
 [[lean_lib]]
 name = "ProjectiveCharts"
+
+[[lean_lib]]
+name = "ConcreteCharts"
+
+[[lean_lib]]
+name = "RecoveryChart"
