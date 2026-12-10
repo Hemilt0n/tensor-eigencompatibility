@@ -1,5 +1,7 @@
 # Dimensions of Tensor Eigencompatibility Varieties via Cyclic Fourier Decomposition
 
+**[Read the paper (PDF)](paper/main.pdf)**
+
 A matrix has left and right eigenvectors. A higher-order tensor has one set of eigenvectors for each choice of output index. **We determine how many independent parameters these sets can have when they all come from the same tensor.** We also compute the dimension of the tensor directions invisible to every eigenpoint equation and prove that the variety of compatible configurations is rational. The results hold over the complex numbers for every vector dimension $n \ge 2$ and tensor order $m \ge 3$. The main theorem is verified in Lean 4.
 
 For example, a general $3\times3\times3$ tensor gives three sets of seven points in the projective plane. Three freely chosen sets of seven points have 42 parameters. Requiring a single tensor to produce all three leaves a family of dimension **25**.
