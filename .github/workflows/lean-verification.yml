@@ -1,7 +1,7 @@
 name: Lean 4 proof audit
 on:
   push:
-    branches: [lean-verification-v06]
+    branches: [main, lean-verification-v06]
     paths: ['formal/**', '.github/workflows/lean-verification.yml']
   workflow_dispatch:
 permissions:
