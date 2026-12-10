@@ -1,0 +1,138 @@
+\section{Radial gradients, fixed vectors, and unordered reconstruction}
+\label{app:proofs}
+
+The accompanying \href{https://github.com/Hemilt0n/tensor-eigencompatibility/tree/ed8573861785a4d77277e50843f9bca6cd0c2f9f/formal}{Lean formalization}
+proves the radial classification over any field of characteristic zero and
+the configuration results over $\C$.
+
+\subsection{A degree descent for radial gradients}
+% formal/AlgebraicKernel.lean: radial_gradient_classification
+
+Let $\mathbf{k}$ be a field of characteristic zero, let $n\ge 2$, and
+write $q_0=\sum_i x_i^2$. Suppose $f\in\mathbf{k}[x_1,\ldots,x_n]$ is
+homogeneous of degree $r$ and $x\wedge\nabla f=0$. The following descent
+explains the parity term in Corollary~\ref{c:kernel} over $\mathbf{k}$.
+For $r>0$, the identities $x_i\partial_j f=x_j\partial_i f$ and the
+coprimality of distinct variables give a common polynomial $p$ with
+$\partial_i f=x_i p$ for all $i$. Euler's identity gives
+\begin{equation}\label{eq:app-euler}
+    r f=\sum_i x_i\partial_i f=q_0p .
+\end{equation}
+If $p=0$, then $f=0$. Otherwise $r\ge2$ and $p$ is homogeneous of
+degree $r-2$. For $D_{ij}=x_i\partial_j-x_j\partial_i$ we have
+$D_{ij}q_0=D_{ij}f=0$. Applying $D_{ij}$ to~\eqref{eq:app-euler}
+therefore gives $q_0D_{ij}p=0$. The polynomial ring is a domain, so
+$D_{ij}p=0$ for all $i,j$. Thus $p$ satisfies the original condition
+two degrees lower. In degree zero the solutions are constants, and in
+degree one the only solution is zero. Induction in~\eqref{eq:app-euler}
+gives $f=0$ in odd degree and $f=cq_0^{r/2}$ in even degree. Every such
+power has radial gradient, which accounts for the single even-degree
+kernel direction.
+
+\subsection{Counting eigenpoints with the affine fixed-vector algebra}
+\label{app:fixed}
+% formal/FiniteEigenalgebra.lean: generic_split_fixed_algebra
+% formal/ProjectiveFiber.lean: generic_projective_degree
+% formal/EigenpointScheme.lean: chart_reduced_of_split
+
+Return to $\C$ and put $d=m-2\ge1$. The generic eigenpoint count is due
+to Cartwright and Sturmfels~\cite{CS}. For a field $F$ of degree $d+1$,
+consider the algebra
+\[
+    B_F=\C[x_1,\ldots,x_n]/(F_1-x_1,\ldots,F_n-x_n).
+\]
+We show that evaluation identifies $B_F$ with a product of
+$s_0=(d+1)^n$ copies of $\C$ on a nonempty Zariski open set. This
+identification gives both the full list of fixed vectors and their
+reducedness.
+
+First bound the dimension from above. At the diagonal field
+$F^0_i=x_i^{d+1}$, the monomials $x^\alpha$ with $0\le\alpha_i\le d$
+give the usual basis. To see why they still span on an open set, work in
+total degree at most $nd+1$. Keep each of these monomials as a column.
+For every remaining monomial $x^\alpha$ in the degree bound, choose an
+$i$ with $\alpha_i\ge d+1$ and take the column
+$x^{\alpha-(d+1)e_i}(F_i-x_i)$, where $e_i$ is the $i$th coordinate
+vector. At $F^0$ this column is $x^\alpha-x^{\alpha-de_i}$. Ordered by
+degree, the coefficient matrix is triangular with diagonal entries one.
+Its determinant remains nonzero on a principal open set. There the
+chosen monomials span every residue class of degree at most $nd+1$.
+Their span contains $1$ and is closed under multiplication by each $x_i$,
+because multiplying a basis candidate by $x_i$ has degree at most
+$nd+1$. Hence $\dim_{\C}B_F\le s_0$.
+
+For the opposite bound, the fixed vectors of $F^0$ form the grid
+$(\{0\}\cup\mu_d)^n$. The Jacobian of $F^0(x)-x$ there is diagonal
+with entries $-1$ or $d$. All $s_0$ distinct solutions therefore persist
+in a Euclidean neighborhood by the implicit function theorem. The set
+of parameters admitting $s_0$ distinct fixed vectors is constructible
+by Chevalley's theorem applied to the incidence of ordered distinct
+solutions. It is Zariski dense, so it contains a nonempty Zariski open
+set. Intersecting the two open sets, evaluation at these vectors gives
+a surjection $B_F\to\C^{s_0}$ by polynomial interpolation. The upper
+bound makes it an isomorphism.
+
+Restrict further to basepoint-free $F$, an open condition satisfied by
+$F^0$. For an eigenpoint $[x]$ write $F(x)=\lambda x$ with
+$\lambda\ne0$. Its fixed representatives are $t x$ with
+$t^d\lambda=1$. They form one free $\mu_d$-orbit. Removing the origin
+from the affine fixed vectors gives exactly
+\[
+    N=\frac{s_0-1}{d}=\frac{(m-1)^n-1}{m-2}
+\]
+projective eigenpoints. Reducedness also passes to the actual wedge
+equations. On the chart $u(x)=1$, with $u$ linear, these equations
+give $F(x)=\lambda x$ with $\lambda=u(F(x))$ a unit by basepoint-freeness
+and the Nullstellensatz. Adjoining $t$ with $t^d=\lambda^{-1}$ gives a
+finite free extension of the chart ring. The substitutions $y=t x$ and
+$(x,t)=(y/u(y),u(y))$ identify the extension with $B_F[1/u(y)]$,
+where $y$ denotes the affine fixed vector. The chart ring thus embeds in
+a reduced ring.
+
+\subsection{A moment matrix for unordered reconstruction}
+\label{app:moments}
+% formal/UnorderedRecovery.lean: diagonal_moment_certificate, recover_unordered
+% formal/ConfigurationFamily.lean: generic_tensor_moment_chart
+
+Identify $H$ with the space of wedge blocks $w=x\wedge F$, and fix a
+basis $b_1,\ldots,b_h$ of $H$. Choose a linear form $u$ nonzero at
+every diagonal eigenpoint and represent each of these points by the
+unique $z$ with $u(z)=1$. Let $Z_0$ be this normalized set and
+$w_0=x\wedge F^0$. Choose $\eta\in H^*$ with $\eta(w_0)\ne0$.
+By the diagonal interpolation argument in Proposition~\ref{p:recover},
+the evaluations $w\mapsto w_{ij}(z)$ for $z\in Z_0$ have common
+kernel $\C w_0$. Appending the row $\eta$ makes the evaluation map
+injective.
+
+Take any left inverse of this augmented matrix in the chosen basis.
+Denote its column for $\eta$ by $a\in\C^h$. For each row $r$ and
+component $i<j$, interpolate a polynomial $T_{rij}$ whose value at
+each $z\in Z_0$ is the left inverse entry for $(z,i,j)$. With these
+choices fixed, define for any unordered collection $Z$ in the same chart
+\begin{equation}\label{eq:app-moment}
+    M_{rs}(Z)=a_r\eta(b_s)
+      +\sum_{z\in Z}\sum_{i<j}T_{rij}(z)\,(b_s)_{ij}(z).
+\end{equation}
+At $Z_0$ this product of the left inverse with the augmented evaluation
+matrix is $I_h$. Each entry of $M$ is a symmetric polynomial in the
+normalized points. If $w=\sum_s c_s b_s$ vanishes at $Z$, then
+$M(Z)c=a\,\eta(w)$. Consequently the coordinates of the normalized
+block are
+\begin{equation}\label{eq:app-inverse}
+    [w/\eta(w)]_b=M(Z)^{-1}a
+    \qquad\bigl(\eta(w)\ne0,\ \det M(Z)\ne0\bigr).
+\end{equation}
+
+These conditions hold for the complete eigenconfigurations on a nonempty
+principal open set of tensors. Indeed, near the diagonal field the
+$N$ distinct projective points persist in the chart $u=1$, and the
+determinant in~\eqref{eq:app-moment} is nonzero there by continuity.
+The incidence conditions for $N$ distinct normalized wedge zeros with
+nonzero determinant are polynomial equalities and inequalities. As in
+Appendix~\ref{app:fixed}, their projection contains a nonempty Zariski
+open set. On the degree-$N$ locus these points exhaust the configuration.
+Each mode projection onto fields is surjective, so the preimages of this
+open set and the condition $\eta(w)\ne0$ intersect in a nonempty open
+set of tensor space for all modes at once. Formula~\eqref{eq:app-inverse}
+therefore recovers each normalized block with the same weights, regardless
+of how the points in each mode are enumerated.

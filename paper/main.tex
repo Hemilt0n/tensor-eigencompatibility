@@ -40,6 +40,9 @@ Moreover, $\EC_{n,m}$ is rational. Its dimension and birational type agree with 
 
 The proof has three steps: compute the joint contraction image by cyclic Fourier projectors; pass to the quotient by radial fields and compute the common kernel; and identify the generic projective coefficient tuple from its eigenpoint configurations. The first two steps are purely linear algebra. The last uses a concrete interpolation grid, so no reconstruction theorem for degenerate eigenschemes is needed. We address the dimension question, not global defining equations in configuration coordinates. This is an unreviewed manuscript; bibliographic priority beyond the cited binary result remains to be independently established.
 
+Appendix~\ref{app:proofs} gives an algebraic proof of the parity correction
+and derives the unordered reconstruction formula~\eqref{eq:app-inverse}.
+
 \section{Joint mode contractions and Fourier realization}
 Let $n\ge2$, $m\ge3$, $V=\C^n$ with its standard bilinear form, and $\Pol_d$ the homogeneous polynomials of degree $d$. Define
 \[
@@ -158,12 +161,16 @@ $n$ & $m$ & $R_{n,m}$ & $\dim K_{n,m}$ & $\dim\EC_{n,m}$\\\midrule
 \end{center}
 For the common kernel the argument also works for $m=2$, giving the scalar identity matrices. The dimension claim is deliberately restricted to $m\ge3$: generic recovery of a field up to scale modulo radial fields is false for matrices. Their compatibility variety has dimension $n(n-1)$, since a general right eigenbasis modulo independent scalings and permutations determines the left eigenconfiguration. For $n=2$, the dimension in \eqref{eq:main} is $m^2-m+1-\triv$, as in \cite{Abo}. We make no claim about global defining ideals on the boundary of the configuration compactification, or computational acceleration of individual tensor eigenproblems.
 
+\appendix
+\input{appendix}
+
 \begin{thebibliography}{99}
 \bibitem{ASS} H. Abo, A. Seigal, and B. Sturmfels, Eigenconfigurations of tensors, \emph{Contemporary Mathematics} 685 (2017), 1--25. \url{https://arxiv.org/abs/1505.05729}.
 \bibitem{Ges} F. Gesmundo, Geometry of tensors: open problems and research directions, arXiv:2304.10570 (2023). \url{https://arxiv.org/abs/2304.10570}.
 \bibitem{Abo} H. Abo, Recent developments in the theory of tensor eigenvectors, AGATES research report, Section 5. \url{https://agates.mimuw.edu.pl/images/notes_and_reports/Abo_Recent_developments_in_the_theory_of_tensor_eigenvectors.pdf}.
 \bibitem{BGV1} V. Beorchia, F. Galuppi, and L. Venturello, Eigenschemes of ternary tensors, \emph{SIAM Journal on Applied Algebra and Geometry} 5 (2021), 620--650. \href{https://doi.org/10.1137/20M1355410}{doi:10.1137/20M1355410}.
 \bibitem{BGV2} V. Beorchia, F. Galuppi, and L. Venturello, Equations of tensor eigenschemes, \emph{Mathematics of Computation} 93 (2024), 589--602. \href{https://doi.org/10.1090/mcom/3882}{doi:10.1090/mcom/3882}.
+\bibitem{CS} D. Cartwright and B. Sturmfels, The number of eigenvalues of a tensor, \emph{Linear Algebra and its Applications} 438 (2013), 942--952. \href{https://doi.org/10.1016/j.laa.2011.05.040}{doi:10.1016/j.laa.2011.05.040}.
 \bibitem{CO} A. Campillo and J. Olivares, Foliations by curves uniquely determined by minimal subschemes of its singularities, \emph{Journal of Singularities} 18 (2018), 105--113. \href{https://doi.org/10.5427/jsing.2018.18g}{doi:10.5427/jsing.2018.18g}.
 \end{thebibliography}
 \end{document}
