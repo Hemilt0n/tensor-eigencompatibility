@@ -28,8 +28,7 @@ jobs:
       - name: Resolve pinned dependencies
         working-directory: formal
         run: |
-          lean --version
-          lake update
+          lake env lean --version
       - name: Get mathlib cache
         working-directory: formal
         run: lake exe cache get
@@ -37,6 +36,6 @@ jobs:
         working-directory: formal
         run: |
           set -o pipefail
-          lake build ConcreteCharts RecoveryChart DiagonalGeometry 2>&1 | tee verification.log
+          lake build 2>&1 | tee verification.log
           if grep -q 'sorryAx' verification.log; then exit 1; fi
           if grep -q 'declaration uses.*sorry' verification.log; then exit 1; fi

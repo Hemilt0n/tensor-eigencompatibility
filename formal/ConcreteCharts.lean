@@ -47,8 +47,10 @@ abbrev CoefficientImage (ι : Type*) [Fintype ι] (d : ℕ) :=
 theorem common_functional_actual (d : ℕ) (a b : ι) (hab : a ≠ b)
     (A : Tensor ℂ (Fin (d+1)) ι) (j : Fin (d+1)) :
     blockFunctional a b (jointWedge d A j) = eval (isoPoint a b) (diagonal A) := by
-  change blockFunctional a b (fun i k => X i * joint A j k - X k * joint A j i) = _
-  rw [blockFunctional_wedge a b hab,actual_dot]
+  simp only [jointWedge, projectedJoint, wedgeField, jointHom, LinearMap.coe_mk,
+    AddHom.coe_mk]
+  exact (blockFunctional_wedge a b hab (joint A j)).trans
+    (congrArg (eval (isoPoint a b)) (actual_dot A j))
 
 theorem image_common (d : ℕ) (a b : ι) (hab : a ≠ b)
     (z : CoefficientImage ι d) (j : Fin (d+1)) :
@@ -85,11 +87,9 @@ def actualChartCoordinates [Nontrivial ι] (d : ℕ) (hd : 0 < d)
     Chart (LinearMap.range (jointWedge (K := ℂ) (ι := ι) d))
         (blockFunctional a b) 0 ≃
       (Fin (rankFormula (Fintype.card ι) d - parity (d+1) - 1) → ℂ) :=
-  (chartKernelEquiv (chartPoint d a b hab)).trans
-    ((Module.finBasis ℂ ↥(LinearMap.ker
-      (commonFunctional (LinearMap.range (jointWedge (K := ℂ) (ι := ι) d))
-        (blockFunctional a b) 0))).equivFun.toEquiv.trans
-        (Equiv.piCongrLeft' (fun _ => ℂ) (finCongr (actual_chart_dimension d hd a b hab))))
+  (chartCoordinates (chartPoint d a b hab)).trans
+    (Equiv.piCongrLeft' (fun _ => ℂ)
+      (finCongr (coefficient_projective_chart_dimension (K := ℂ) (ι := ι) d hd)))
 
 end
 end Eigencompatibility.Dimensions
@@ -98,3 +98,4 @@ end Eigencompatibility.Dimensions
 #print axioms Eigencompatibility.Dimensions.image_common
 #print axioms Eigencompatibility.Dimensions.chartPoint
 #print axioms Eigencompatibility.Dimensions.actual_chart_dimension
+#print axioms Eigencompatibility.Dimensions.actualChartCoordinates

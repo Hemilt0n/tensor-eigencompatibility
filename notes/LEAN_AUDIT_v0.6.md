@@ -1,6 +1,8 @@
 # Lean 4 audit of v0.6
 
-Lean 4.19.0, mathlib v4.19.0. Status: partial formal verification of the manuscript, now including the concrete polynomial and tensor realization arguments.
+The local v0.6 proof culminates in `Eigencompatibility.main_theorem` for all `n ≥ 2` and `m ≥ 3`. It gives the common-kernel dimension and identifies the function fields of the symmetric-power and Hilbert image closures on the generic reduced locus. The [verification guide](../formal/README.md) names the declarations and gives the pinned build command.
+
+The run numbers below document earlier commits on GitHub Actions. The local build uses Lean 4.19.0 and mathlib v4.19.0.
 
 ## Verified milestones
 
@@ -20,32 +22,24 @@ All the named verified declarations above depend only on `propext`, `Classical.c
 - `formal/ConcreteContractions.lean`: actual coefficient tensors indexed by ordered words, contraction and permutation identities, and explicit realizations.
 - `formal/ConcreteFourier.lean`: synthesis and recovery of independent cyclic characters and concrete common-kernel classification.
 
-The diagonal-grid theorem is the concrete witness used in the generic reconstruction argument, not a formalization of the Zariski-open or birational argument itself. The binomial dimension counts for homogeneous coefficient spaces and their assembly with the concrete rank-nullity statement remain separate formalization tasks. Thus this is **not yet an end-to-end Lean proof of the manuscript's main dimension theorem**.
+The diagonal grid supplies the witness for generic reconstruction. Later modules combine it with the homogeneous coefficient counts, the actual tensor rank, finite reduced fibers, and descent for constructible observations.
 
 ## Reproduction
 
 ```sh
 cd formal
-lake update
 lake exe cache get
-lake build ConcreteFourier
-lake env lean Eigencompatibility.lean
-lake env lean AlgebraicKernel.lean
-lake env lean ConcreteContractions.lean
-lake env lean ConcreteFourier.lean
+lake build
 ```
 
-The workflow checks for `sorryAx` in the printed axiom dependencies and for declarations using `sorry`. No proof placeholders or custom axioms were intentionally introduced. The separate Python rank/interpolation checks are computational cross-checks, not substitutes for a general proof. The manuscript on main has not been changed.
+The default `ProofAudit` target checks the transitive axiom dependencies of the formalization. Its allowlist contains `propext`, `Quot.sound`, and `Classical.choice`.
 
-## Third-stage dimension audit (in progress)
+## Historical dimension audit
 
-The source branch now contains the additional concrete rank and chart modules.
-The following milestones have been verified in actual CI logs, not inferred from source:
+The third stage introduced the concrete rank and chart modules. These runs record intermediate milestones.
 
 - [Run 43](https://github.com/Hemilt0n/tensor-eigencompatibility/actions/runs/48348025504), source commit `f60abe10b6ef1d2eacb0774794ebbf645564fbbb`: `Dimensions.lean` built successfully. `hom_finrank`, `tang_finrank_add`, `tangWedge_injective` and `gradKernel_finrank` have only the three standard axioms. This proves the general homogeneous coefficient dimension, the tangent dimension from the surjective dot map, and the gradient-wedge kernel dimension.
 - [Run 38](https://github.com/Hemilt0n/tensor-eigencompatibility/actions/runs/48346550323): the individual declarations `projectiveChart_injective`, `projectiveChart_range` and `chart_kernel_dimension` passed the axiom audit. The full file at that commit had a separate finite-basis elaboration issue.
 - [Run 52](https://github.com/Hemilt0n/tensor-eigencompatibility/actions/runs/48349039369): `DiagonalGeometry.lean` built successfully: every diagonal eigenpoint has a normalized unit-root-grid representative, and the diagonal chart Jacobian is nonsingular. These statements are for the actual diagonal field.
 
-The newly written `ConcreteRank.lean` connects the actual maps to the abstract rank theorem. `ConcreteCharts.lean` constructs a common-form functional by evaluation at an isotropic complex point. `RecoveryChart.lean` implements the polynomial determinant certificate and rational recovery for a normalized polynomial evaluation matrix. Their final compilation status must be checked against the latest CI logs. A proof file or a pending CI run is not itself a formal proof.
-
-The Zariski-dense-open transfer, construction of the generic configuration map, and dimension/birationality of the actual symmetric-power/Hilbert model are not yet fully formalized. A coordinate-chart parameter count and a diagonal recovery witness alone are insufficient for that conclusion.
+The local default target now also checks `ConcreteRank`, `ConcreteCharts`, and `RecoveryChart`. The geometric proof continues through `ConfigurationClosure`, `SymmetricClosure`, `HilbertClosure`, and `MainTheorem`.

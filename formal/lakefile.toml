@@ -1,6 +1,6 @@
 name = "eigencompatibility"
 version = "0.1.0"
-defaultTargets = ["Eigencompatibility"]
+defaultTargets = ["ProofAudit"]
 
 [[require]]
 name = "mathlib"
@@ -36,3 +36,72 @@ name = "RecoveryChart"
 
 [[lean_lib]]
 name = "DiagonalGeometry"
+
+[[lean_lib]]
+name = "EigenpointRecovery"
+
+[[lean_lib]]
+name = "CoefficientCoordinateRing"
+
+[[lean_lib]]
+name = "IncidenceProjection"
+
+[[lean_lib]]
+name = "GenericRecovery"
+
+[[lean_lib]]
+name = "TensorReconstruction"
+
+[[lean_lib]]
+name = "ProofAudit"
+
+[[lean_lib]]
+name = "UnorderedRecovery"
+
+[[lean_lib]]
+name = "FiniteEigenalgebra"
+
+[[lean_lib]]
+name = "ProjectiveFiber"
+
+[[lean_lib]]
+name = "EigenpointScheme"
+
+[[lean_lib]]
+name = "ConfigurationFamily"
+
+[[lean_lib]]
+name = "FunctionFieldDescent"
+
+[[lean_lib]]
+name = "GenericImage"
+
+[[lean_lib]]
+name = "ConfigurationIncidence"
+
+[[lean_lib]]
+name = "ChowCoordinates"
+
+[[lean_lib]]
+name = "NormalizedImage"
+
+[[lean_lib]]
+name = "ConfigurationClosure"
+
+[[lean_lib]]
+name = "HilbertCoordinates"
+
+[[lean_lib]]
+name = "HilbertClosure"
+
+[[lean_lib]]
+name = "SymmetricClosure"
+
+[[lean_lib]]
+name = "MainTheorem"
+
+[[lean_lib]]
+name = "LinearCompatibility"
+
+[[lean_lib]]
+name = "HilbertPowerChart"
